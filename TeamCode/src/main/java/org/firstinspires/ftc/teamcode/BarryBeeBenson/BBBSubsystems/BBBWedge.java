@@ -20,7 +20,7 @@ public class BBBWedge extends SubsystemBase {
     }
 
     public void block() {
-        sW.setPosition(0.65);
+        sW.setPosition(0.57);
     }
 
     public void down() {

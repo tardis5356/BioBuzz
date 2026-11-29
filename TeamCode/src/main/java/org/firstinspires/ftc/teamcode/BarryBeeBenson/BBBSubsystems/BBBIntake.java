@@ -40,6 +40,7 @@ public class BBBIntake extends SubsystemBase {
         intake_State = BBBIntake.Intake_State.IN;
     }
 
+
     public void out() {
         mI.setPower(1);
         sIR.setPower(1);

@@ -9,11 +9,13 @@ public class BBBTransfer extends SubsystemBase {
     CRServo sI;
     private static AnalogInput saI;
 
-    boolean windmillOn;
+    public boolean windmillOn;
+
+    public boolean windmillReverse;
 
    public boolean autoWindmill;
 
-    double defaultWindmillPosition = 0.13;
+    double defaultWindmillPosition = 0.11;
 
     double windmillTolerance;
 
@@ -27,7 +29,7 @@ public class BBBTransfer extends SubsystemBase {
     public void periodic(){
         if (!windmillOn){
             if (!autoWindmill){
-                if (Math.abs(getCurrentPosition() -  defaultWindmillPosition)> .1){
+                if (Math.abs(getCurrentPosition() -  defaultWindmillPosition)> .05){
                     sI.setPower(.5);
                 } else {
                     sI.setPower(0);
@@ -35,7 +37,12 @@ public class BBBTransfer extends SubsystemBase {
             } else sI.setPower(0);
 
         } else {
-            sI.setPower(-1);
+            if (windmillReverse){
+                sI.setPower(1);
+            }else{
+                sI.setPower(-1);
+            }
+
         }
 
     }
@@ -49,15 +56,18 @@ public class BBBTransfer extends SubsystemBase {
 
     public void on() {
         windmillOn = true;
+        windmillReverse = false;
     }
 
     public void stop() {
         windmillOn = false;
+        windmillReverse = false;
 
     }
 
     public void reverse(){
-        sI.setPower(1);
+        windmillOn = true;
+        windmillReverse = true;
     }
 }
 

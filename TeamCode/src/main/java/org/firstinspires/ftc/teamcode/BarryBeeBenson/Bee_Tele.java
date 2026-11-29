@@ -4,15 +4,12 @@ import static org.firstinspires.ftc.teamcode.BioBuzzBot.Auto.AutoTrajectories.sa
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.InstantCommand;
-import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
-import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
-import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
@@ -25,8 +22,8 @@ import org.firstinspires.ftc.teamcode.BarryBeeBenson.BBBSubsystems.BBBShooter;
 import org.firstinspires.ftc.teamcode.BarryBeeBenson.BBBSubsystems.BBBWedge;
 import org.firstinspires.ftc.teamcode.BarryBeeBenson.pedroPathing.Constants;
 
-
-@TeleOp(name = "Bee_Tele")
+@Disabled
+@TeleOp(name = "DO NOT USE THIS Bee_Tele")
 
 public class Bee_Tele extends CommandOpMode {
 
@@ -90,10 +87,10 @@ public class Bee_Tele extends CommandOpMode {
                 .whenInactive(new InstantCommand(() -> bbbshooter.stop()));
 
         new Trigger(() -> driver1.getButton(GamepadKeys.Button.DPAD_UP))
-                .whileActiveOnce(new InstantCommand(() -> bbbshooter.flyWheelSpeed += 50 ));
+                .whileActiveOnce(new InstantCommand(() -> bbbshooter.targetFlyWheelSpeedShort += 50 ));
 
         new Trigger(() -> driver1.getButton(GamepadKeys.Button.DPAD_DOWN))
-                .whileActiveOnce(new InstantCommand(() -> bbbshooter.flyWheelSpeed -= 50 ));
+                .whileActiveOnce(new InstantCommand(() -> bbbshooter.targetFlyWheelSpeedShort -= 50 ));
 
         //WEDGE
         new Trigger(() -> driver2.getButton(GamepadKeys.Button.A))
@@ -107,7 +104,7 @@ public class Bee_Tele extends CommandOpMode {
         telemetry.addData("mFL get current position", "%7d",
                 mFL.getCurrentPosition());
 
-        telemetry.addData("flyWheelSpeed", bbbshooter.flyWheelSpeed);
+        telemetry.addData("flyWheelSpeed", bbbshooter.targetFlyWheelSpeedShort);
 
 //        telemetry.addData("Servo pose",sW.getPosition());
 

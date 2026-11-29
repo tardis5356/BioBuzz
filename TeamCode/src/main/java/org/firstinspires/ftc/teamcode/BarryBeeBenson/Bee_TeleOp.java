@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.BarryBeeBenson;
 
-import static org.firstinspires.ftc.teamcode.BarryBeeBenson.BBBSubsystems.BBBShooter.flyWheelSpeed;
+import static org.firstinspires.ftc.teamcode.BarryBeeBenson.BBBSubsystems.BBBShooter.targetFlyWheelSpeedShort;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -21,7 +21,6 @@ import org.firstinspires.ftc.teamcode.BarryBeeBenson.BBBSubsystems.BBBIntake;
 import org.firstinspires.ftc.teamcode.BarryBeeBenson.BBBSubsystems.BBBShooter;
 import org.firstinspires.ftc.teamcode.BarryBeeBenson.BBBSubsystems.BBBWedge;
 import org.firstinspires.ftc.teamcode.BarryBeeBenson.Commands.TransferSequenceCommand;
-import org.firstinspires.ftc.teamcode.BarryBeeBenson.pedroPathing.Constants;
 import org.firstinspires.ftc.teamcode.BarryBeeBenson.Commands.IntakeToggleCommand;
 
 
@@ -44,6 +43,7 @@ public class Bee_TeleOp extends LinearOpMode {
 
     BBBIntake.Intake_State intake_State;
     double currentVelocity;
+    double SLOW_SPEED_MULTIPLIER = 0.5;
 
 
     double mFLPower, mFRPower, mBLPower, mBRPower, FB, LR, Rotation;
@@ -71,27 +71,31 @@ public class Bee_TeleOp extends LinearOpMode {
         driver2 = new GamepadEx(gamepad2);
 
 
-
+bbbshooter.bangBangActive = true;
         mBL.setDirection(DcMotorSimple.Direction.REVERSE);
         mFL.setDirection(DcMotorSimple.Direction.REVERSE);
         mF.setDirection(DcMotorSimple.Direction.REVERSE);
 //SHOOTER
         new Trigger(() -> driver2.getButton(GamepadKeys.Button.X))
-                .toggleWhenActive(new InstantCommand(() -> bbbshooter.on()),new InstantCommand(() -> bbbshooter.stop()));
+                .toggleWhenActive(new InstantCommand(() -> bbbshooter.setShortTarget()),new InstantCommand(() -> bbbshooter.stop()));
+
+        new Trigger (() -> driver2.getButton(GamepadKeys.Button.DPAD_DOWN))
+                .toggleWhenActive(new InstantCommand(() -> bbbshooter.setLongTarget()), new InstantCommand(() -> bbbshooter.stop()));
 
         new Trigger(() -> driver2.getRightY() > .1)
-                .whileActiveOnce(new InstantCommand(() -> flyWheelSpeed -= 25));
+                .whileActiveOnce(new InstantCommand(() -> targetFlyWheelSpeedShort -= 25));
 
         new Trigger(() -> driver2.getRightY() < -.1)
-                .whileActiveOnce(new InstantCommand(() -> flyWheelSpeed += 25));
+                .whileActiveOnce(new InstantCommand(() -> targetFlyWheelSpeedShort += 25));
 
         //TRANSFER
-        new Trigger(() -> driver2.getButton(GamepadKeys.Button.A))
-                .whenActive(new InstantCommand(() -> bbbtransfer.on()));
-        new Trigger(() -> driver2.getButton(GamepadKeys.Button.B))
-                .whenActive(new InstantCommand(() -> bbbtransfer.stop()));
-        new Trigger(() -> driver2.getButton(GamepadKeys.Button.Y))
-                .whenActive(new InstantCommand(() -> bbbtransfer.reverse()));
+//        new Trigger(() -> driver2.getButton(GamepadKeys.Button.B))
+//                .whenActive(new InstantCommand(() -> bbbtransfer.on()));
+//        new Trigger(() -> driver2.getButton(GamepadKeys.Button.A))
+//                .whenActive(new InstantCommand(() -> bbbtransfer.on()))
+//                .whenInactive(new InstantCommand(() -> bbbtransfer.stop()));
+//        new Trigger(() -> driver2.getButton(GamepadKeys.Button.Y))
+//                .whenActive(new InstantCommand(() -> bbbtransfer.reverse()));
             new Trigger(() -> driver2.getButton(GamepadKeys.Button.DPAD_UP))
                     .whenActive(new TransferSequenceCommand(bbbtransfer));
 
@@ -151,85 +155,36 @@ public class Bee_TeleOp extends LinearOpMode {
                 bbbwedge.up();
             }
 
-            //SHOOTER
-
-
-//                if (gamepad1.x || gamepad2.x) {
-//                    mF.setPower(currentVelocity < flyWheelSpeed ? 1.0 : 0.0);
-//                } else {
-//                    mF.setPower(0);
-//                }
-
-//                if (gamepad1.a || gamepad2.a){
-//                    sI.setPower(1);
-//                } else {
-//                    sI.setPower(0);
-//                }
-//                if (gamepad1.dpadUpWasPressed()) {
-//                    flyWheelSpeed += 50;
-//                }
-
-//
-//                if (gamepad1.dpadDownWasPressed()){
-//                    flyWheelSpeed -= 50;
-//                }
-
-//            if (gamepad1.b){
-//                sW.setPosition(1);
-//            }else {
-//                sW.setPosition(0);
+//            if (gamepad2.a){
+//                bbbtransfer.on();
+//            } else{
+//                bbbtransfer.stop();
 //            }
-//
-//            if (gamepad2.b) {
-//                mFL.setPower(1);
-//
-//            } else {
-//                mFL.setPower(0);
-//            }
-//
-//            if (gamepad2.a) {
-//                mBL.setPower(1);
-//
-//            } else {
-//                mBL.setPower(0);
-//            }
-//            if (gamepad2.x) {
-//                mBR.setPower(1);
-//
-//            } else {
-//                mBR.setPower(0);
-//            }
-//            if (gamepad2.y) {
-//                mFR.setPower(1);
-//
-//            } else {
-//                mFR.setPower(0);
-//            }
-//
-//
-//                mI.setPower(-gamepad1.left_trigger);
-//
-//                sIL.setPower(-gamepad1.left_trigger);
-//
-//                sIR.setPower(gamepad1.left_trigger);
-//
-//
-//                mI.setPower(gamepad1.right_trigger);
-//
-//                sIL.setPower(gamepad1.right_trigger);
-//
-//                sIR.setPower(-gamepad1.right_trigger);
+
+            if (gamepad2.y){
+                bbbtransfer.reverse();
+
+            } else if (gamepad2.a){
+                bbbtransfer.on();
+            }else {
+                bbbtransfer.stop();
+            }
 
 
-            telemetry.addData("mFL get current position", "%7d",
-                    mFL.getCurrentPosition());
-            telemetry.addData("flyWheelSpeed", flyWheelSpeed);
-
+            telemetry.addData("mFL get current position", "%7d", mFL.getCurrentPosition());
+            telemetry.addData("Target FlyWheelSpeed", targetFlyWheelSpeedShort);
+            telemetry.addData("Flywheel Speed", mBR.getVelocity());
             telemetry.addData("Windmill Servo pose",sI.getPower());
             telemetry.addData("Intake Motor Power", mI.getPower());
             telemetry.addData("Intake State", intake_State);
-            telemetry.addData("get current position", bbbtransfer.getCurrentPosition());
+            telemetry.addData("transfer current position", bbbtransfer.getCurrentPosition());
+            telemetry.addData("flywheelon", bbbshooter.bangBangActive);
             telemetry.addData("wedge position", sW.getPosition());
+            telemetry.addData("transfer condition", bbbtransfer.autoWindmill);
+            telemetry.addData("transfer condition", bbbtransfer.windmillOn);
+            telemetry.addData("transfer condition", bbbtransfer.windmillReverse);
+
+
 
 
             telemetry.update();

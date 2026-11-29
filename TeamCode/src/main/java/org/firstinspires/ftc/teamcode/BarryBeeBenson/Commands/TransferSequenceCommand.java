@@ -15,44 +15,44 @@ public class TransferSequenceCommand extends SequentialCommandGroup {
                     new SequentialCommandGroup(
                             new InstantCommand(()-> bbbtransfer.autoWindmill = true),
                             new ParallelCommandGroup(
-                                    new WaitCommand(400),
+                                    new WaitCommand(300),
                                     new InstantCommand(bbbtransfer::on)
                             ),
                             new ParallelCommandGroup(
-                                    new WaitCommand(1200),
+                                    new WaitCommand(1100),
                                     new InstantCommand(bbbtransfer::stop)
                             ),
                             new ParallelCommandGroup(
-                                    new WaitCommand(400),
+                                    new WaitCommand(300),
                                     new InstantCommand(bbbtransfer::on)
                             ),
                             new ParallelCommandGroup(
-                                    new WaitCommand(1200),
+                                    new WaitCommand(1100),
                                     new InstantCommand(bbbtransfer::stop)
                             ),
                             new ParallelCommandGroup(
-                                    new WaitCommand(400),
+                                    new WaitCommand(300),
                                     new InstantCommand(bbbtransfer::on)
                             ),
                             new ParallelCommandGroup(
-                                    new WaitCommand(1200),
+                                    new WaitCommand(1100),
                                     new InstantCommand(bbbtransfer::stop)
                             ),
                             new ParallelCommandGroup(
-                                    new WaitCommand(400),
+                                    new WaitCommand(300),
                                     new InstantCommand(bbbtransfer::on)
                             ),
                             new ParallelCommandGroup(
-                                    new WaitCommand(1200),
+                                    new WaitCommand(1100),
 
                                     new InstantCommand(bbbtransfer::stop)
                             ),
                             new ParallelCommandGroup(
-                                    new WaitCommand(400),
+                                    new WaitCommand(300),
                                     new InstantCommand(bbbtransfer::on)
                             ),
                             new ParallelCommandGroup(
-                                    new WaitCommand(1200),
+                                    new WaitCommand(1100),
                                     new InstantCommand(bbbtransfer::stop)
                             ),
             new InstantCommand(()-> bbbtransfer.autoWindmill = false)
