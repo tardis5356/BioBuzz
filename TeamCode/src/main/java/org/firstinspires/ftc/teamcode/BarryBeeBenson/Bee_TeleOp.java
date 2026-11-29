@@ -155,11 +155,6 @@ bbbshooter.bangBangActive = true;
                 bbbwedge.up();
             }
 
-//            if (gamepad2.a){
-//                bbbtransfer.on();
-//            } else{
-//                bbbtransfer.stop();
-//            }
 
             if (gamepad2.y){
                 bbbtransfer.reverse();
