@@ -43,7 +43,10 @@ public class Bee_TeleOp extends LinearOpMode {
 
     BBBIntake.Intake_State intake_State;
     double currentVelocity;
+    double CURRENT_SPEED_MULTIPLIER;
     double SLOW_SPEED_MULTIPLIER = 0.5;
+    double FAST_SPEED_MULTIPLIER = 1;
+
 
 
     double mFLPower, mFRPower, mBLPower, mBRPower, FB, LR, Rotation;
@@ -70,17 +73,18 @@ public class Bee_TeleOp extends LinearOpMode {
         driver1 = new GamepadEx(gamepad1);
         driver2 = new GamepadEx(gamepad2);
 
+        CURRENT_SPEED_MULTIPLIER = FAST_SPEED_MULTIPLIER;
 
 bbbshooter.bangBangActive = true;
         mBL.setDirection(DcMotorSimple.Direction.REVERSE);
         mFL.setDirection(DcMotorSimple.Direction.REVERSE);
         mF.setDirection(DcMotorSimple.Direction.REVERSE);
 //SHOOTER
-        new Trigger(() -> driver2.getButton(GamepadKeys.Button.X))
-                .toggleWhenActive(new InstantCommand(() -> bbbshooter.setShortTarget()),new InstantCommand(() -> bbbshooter.stop()));
+        new Trigger(() -> driver2.getButton(GamepadKeys.Button.DPAD_UP))
+                .whenActive(new InstantCommand(() -> bbbshooter.setShortTarget()));
 
         new Trigger (() -> driver2.getButton(GamepadKeys.Button.DPAD_DOWN))
-                .toggleWhenActive(new InstantCommand(() -> bbbshooter.setLongTarget()), new InstantCommand(() -> bbbshooter.stop()));
+                .whenActive(new InstantCommand(() -> bbbshooter.setLongTarget()));
 
         new Trigger(() -> driver2.getRightY() > .1)
                 .whileActiveOnce(new InstantCommand(() -> targetFlyWheelSpeedShort -= 25));
@@ -96,8 +100,8 @@ bbbshooter.bangBangActive = true;
 //                .whenInactive(new InstantCommand(() -> bbbtransfer.stop()));
 //        new Trigger(() -> driver2.getButton(GamepadKeys.Button.Y))
 //                .whenActive(new InstantCommand(() -> bbbtransfer.reverse()));
-            new Trigger(() -> driver2.getButton(GamepadKeys.Button.DPAD_UP))
-                    .whenActive(new TransferSequenceCommand(bbbtransfer));
+//            new Trigger(() -> driver2.getButton(GamepadKeys.Button.DPAD_UP))
+//                    .whenActive(new TransferSequenceCommand(bbbtransfer));
 
 
         //INTAKE
@@ -112,13 +116,6 @@ bbbshooter.bangBangActive = true;
                 .whenActive(new InstantCommand(bbbwedge :: block));
 
 
-        //WEDGE
-//            new Trigger(() -> driver1.getButton(GamepadKeys.Button.LEFT_BUMPER))
-//                    .whenInactive(new InstantCommand(() -> bbbwedge.up()))
-//                    .whenActive(new InstantCommand(() -> bbbwedge.down()));
-////
-
-
 
         waitForStart();
 
@@ -128,14 +125,14 @@ bbbshooter.bangBangActive = true;
 
             //Actual Logic Stuff
 
-            FB = -gamepad1.left_stick_y;
-            LR = gamepad1.left_stick_x;
+            FB = -gamepad1.left_stick_y * CURRENT_SPEED_MULTIPLIER;
+            LR = gamepad1.left_stick_x * CURRENT_SPEED_MULTIPLIER;
             Rotation = gamepad1.right_stick_x;
 
-            mFLPower = FB + LR + Rotation;
-            mFRPower = FB - LR - Rotation;
-            mBLPower = FB - LR + Rotation;
-            mBRPower = FB + LR - Rotation;
+            mFLPower = (FB + LR + Rotation);
+            mFRPower = (FB - LR - Rotation);
+            mBLPower = (FB - LR + Rotation);
+            mBRPower = (FB + LR - Rotation);
 
             mFL.setPower(mFLPower);
             mFR.setPower(mFRPower);
@@ -164,6 +161,13 @@ bbbshooter.bangBangActive = true;
             }else {
                 bbbtransfer.stop();
             }
+
+            if (gamepad1.right_stick_button){
+                CURRENT_SPEED_MULTIPLIER = SLOW_SPEED_MULTIPLIER;
+            } else {
+                CURRENT_SPEED_MULTIPLIER = FAST_SPEED_MULTIPLIER;
+            }
+
 
 
             telemetry.addData("mFL get current position", "%7d", mFL.getCurrentPosition());

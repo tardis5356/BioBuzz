@@ -8,7 +8,7 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 public class BBBShooter extends SubsystemBase {
     DcMotorSimple mF;
     DcMotorEx mBR;
-    public static double targetFlyWheelSpeedShort /* = 2400 */;
+    public static double targetFlyWheelSpeedShort;
     public static double targetFlyWheelSpeedLong;
     public static double targetFlyWheelSpeeds = targetFlyWheelSpeedShort;
     double currentVelocity;
@@ -24,6 +24,7 @@ public class BBBShooter extends SubsystemBase {
         currentVelocity = mBR.getVelocity();
         bangBangActive = true;
     }
+
     public void setShortTarget() {
         targetFlyWheelSpeeds = targetFlyWheelSpeedShort;
     }
@@ -33,25 +34,24 @@ public class BBBShooter extends SubsystemBase {
     }
 
     @Override
-    public void periodic(){
+    public void periodic() {
         currentVelocity = mBR.getVelocity();
 
-if (bangBangActive){
-    mF.setPower(currentVelocity < targetFlyWheelSpeeds ? 1.0 : 0.0);
-}else {
-    mF.setPower(0);
-}
+        if (bangBangActive) {
+            mF.setPower(currentVelocity < targetFlyWheelSpeeds ? 1.0 : 0.0);
+        } else {
+            mF.setPower(0);
+        }
 
     }
 
 
     public void on() {
-       bangBangActive = true;
+        bangBangActive = true;
     }
 
 
-
     public void stop() {
-    bangBangActive = false;
+        bangBangActive = false;
     }
 }
