@@ -15,7 +15,7 @@ public class BBBTransfer extends SubsystemBase {
 
    public boolean autoWindmill;
 
-    double defaultWindmillPosition = 0.11;
+    double defaultWindmillPosition = 0.2;
 
     double windmillTolerance;
 

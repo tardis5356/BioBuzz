@@ -9,59 +9,60 @@ import org.firstinspires.ftc.teamcode.BarryBeeBenson.BBBSubsystems.BBBShooter;
 import org.firstinspires.ftc.teamcode.BarryBeeBenson.BBBSubsystems.BBBTransfer;
 
 public class TransferSequenceCommand extends SequentialCommandGroup {
-        public TransferSequenceCommand(BBBTransfer bbbtransfer) {
-            addCommands(
-                    //TODO Check the waits and sequence
-                    new SequentialCommandGroup(
-                            new InstantCommand(()-> bbbtransfer.autoWindmill = true),
-                            new ParallelCommandGroup(
-                                    new WaitCommand(300),
-                                    new InstantCommand(bbbtransfer::on)
-                            ),
-                            new ParallelCommandGroup(
-                                    new WaitCommand(1100),
-                                    new InstantCommand(bbbtransfer::stop)
-                            ),
-                            new ParallelCommandGroup(
-                                    new WaitCommand(300),
-                                    new InstantCommand(bbbtransfer::on)
-                            ),
-                            new ParallelCommandGroup(
-                                    new WaitCommand(1100),
-                                    new InstantCommand(bbbtransfer::stop)
-                            ),
-                            new ParallelCommandGroup(
-                                    new WaitCommand(300),
-                                    new InstantCommand(bbbtransfer::on)
-                            ),
-                            new ParallelCommandGroup(
-                                    new WaitCommand(1100),
-                                    new InstantCommand(bbbtransfer::stop)
-                            ),
-                            new ParallelCommandGroup(
-                                    new WaitCommand(300),
-                                    new InstantCommand(bbbtransfer::on)
-                            ),
-                            new ParallelCommandGroup(
-                                    new WaitCommand(1100),
-
-                                    new InstantCommand(bbbtransfer::stop)
-                            ),
-                            new ParallelCommandGroup(
-                                    new WaitCommand(300),
-                                    new InstantCommand(bbbtransfer::on)
-                            ),
-                            new ParallelCommandGroup(
-                                    new WaitCommand(1100),
-                                    new InstantCommand(bbbtransfer::stop)
-                            ),
-            new InstantCommand(()-> bbbtransfer.autoWindmill = false)
-
-                    )
-            );
-        }
-
+    public TransferSequenceCommand(BBBTransfer bbbtransfer) {
+        addCommands(
+                //TODO Check the waits and sequence
+                new ParallelCommandGroup(
+                        new InstantCommand(bbbtransfer::on),
+                        new WaitCommand(4000)
+                ));
     }
+}
+//                    new SequentialCommandGroup(
+//                            new InstantCommand(()-> bbbtransfer.autoWindmill = true),
+//                            new ParallelCommandGroup(
+//                                    new WaitCommand(400),
+//                                    new InstantCommand(bbbtransfer::on)
+//                            ),
+//                            new ParallelCommandGroup(
+//                                    new WaitCommand(900),
+//                                    new InstantCommand(bbbtransfer::stop)
+//                            ),
+//                            new ParallelCommandGroup(
+//                                    new WaitCommand(400),
+//                                    new InstantCommand(bbbtransfer::on)
+//                            ),
+//                            new ParallelCommandGroup(
+//                                    new WaitCommand(900),
+//                                    new InstantCommand(bbbtransfer::stop)
+//                            ),
+//                            new ParallelCommandGroup(
+//                                    new WaitCommand(400),
+//                                    new InstantCommand(bbbtransfer::on)
+//                            ),
+//                            new ParallelCommandGroup(
+//                                    new WaitCommand(900),
+//                                    new InstantCommand(bbbtransfer::stop)
+//                            ),
+//                            new ParallelCommandGroup(
+//                                    new WaitCommand(400),
+//                                    new InstantCommand(bbbtransfer::on)
+//                            ),
+//                            new ParallelCommandGroup(
+//                                    new WaitCommand(900),
+//
+//                                    new InstantCommand(bbbtransfer::stop)
+//                            ),
+//                            new ParallelCommandGroup(
+//                                    new WaitCommand(400),
+//                                    new InstantCommand(bbbtransfer::on)
+//                            ),
+//                            new ParallelCommandGroup(
+//                                    new WaitCommand(900),
+//                                    new InstantCommand(bbbtransfer::stop)
+//                            ),
+//            new InstantCommand(()-> bbbtransfer.autoWindmill = false)
+
 
 
 

@@ -39,7 +39,7 @@ public class BBBAutoGenerator {
             seq.add(new ParallelCommandGroup(
                             new WaitCommand(8000),
 //                    new InstantCommand (() -> bbbintake.in()),
-                            new InstantCommand(() -> bbbshooter.on()),
+                            new InstantCommand(() -> bbbshooter.setShortTarget()),
                             new TransferSequenceCommand(bbbtransfer)
                     )
             );
@@ -59,7 +59,7 @@ public class BBBAutoGenerator {
             seq.add(new ParallelCommandGroup(
                             new WaitCommand(8000),
 //                    new InstantCommand (() -> bbbintake.in()),
-                            new InstantCommand(() -> bbbshooter.on()),
+                            new InstantCommand(() -> bbbshooter.setShortTarget()),
                             new TransferSequenceCommand(bbbtransfer)
                     )
             );
@@ -77,7 +77,7 @@ public class BBBAutoGenerator {
             seq.add(new ParallelCommandGroup(
                             new WaitCommand(8000),
 //                    new InstantCommand (() -> bbbintake.in()),
-                            new InstantCommand(() -> bbbshooter.on()),
+                            new InstantCommand(() -> bbbshooter.setShortTarget()),
                             new TransferSequenceCommand(bbbtransfer)
                     )
             );
@@ -93,8 +93,9 @@ public class BBBAutoGenerator {
             seq.add(new ParallelCommandGroup(
                             new WaitCommand(8000),
 //                    new InstantCommand (() -> bbbintake.in()),
-                            new InstantCommand(() -> bbbshooter.on()),
-                            new TransferSequenceCommand(bbbtransfer)
+                            new InstantCommand(() -> bbbshooter.setShortTarget()),
+                            new TransferSequenceCommand(bbbtransfer),
+                            new InstantCommand(() -> bbbwedge.up())
                     )
             );
 //            seq.add(new InstantCommand(()->bbbtransfer.stop()));
@@ -110,7 +111,7 @@ public class BBBAutoGenerator {
             seq.add(new ParallelCommandGroup(
                             new WaitCommand(8000),
 //                    new InstantCommand (() -> bbbintake.in()),
-                            new InstantCommand(() -> bbbshooter.on()),
+                            new InstantCommand(() -> bbbshooter.setShortTarget()),
                             new TransferSequenceCommand(bbbtransfer)
                     )
             );
@@ -131,7 +132,7 @@ public class BBBAutoGenerator {
             seq.add(new ParallelCommandGroup(
                             new WaitCommand(8000),
 //                    new InstantCommand (() -> bbbintake.in()),
-                            new InstantCommand(() -> bbbshooter.on()),
+                            new InstantCommand(() -> bbbshooter.setShortTarget()),
                             new TransferSequenceCommand(bbbtransfer)
                     )
             );

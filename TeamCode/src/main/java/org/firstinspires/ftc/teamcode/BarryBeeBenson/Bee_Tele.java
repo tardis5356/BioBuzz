@@ -86,11 +86,11 @@ public class Bee_Tele extends CommandOpMode {
                 .whenActive(new InstantCommand(() -> bbbshooter.on()))
                 .whenInactive(new InstantCommand(() -> bbbshooter.stop()));
 
-        new Trigger(() -> driver1.getButton(GamepadKeys.Button.DPAD_UP))
-                .whileActiveOnce(new InstantCommand(() -> bbbshooter.targetFlyWheelSpeedShort += 50 ));
-
-        new Trigger(() -> driver1.getButton(GamepadKeys.Button.DPAD_DOWN))
-                .whileActiveOnce(new InstantCommand(() -> bbbshooter.targetFlyWheelSpeedShort -= 50 ));
+//        new Trigger(() -> driver1.getButton(GamepadKeys.Button.DPAD_UP))
+//                .whileActiveOnce(new InstantCommand(() -> bbbshooter.targetFlyWheelSpeedShort += 50 ));
+//
+//        new Trigger(() -> driver1.getButton(GamepadKeys.Button.DPAD_DOWN))
+//                .whileActiveOnce(new InstantCommand(() -> bbbshooter.targetFlyWheelSpeedShort -= 50 ));
 
         //WEDGE
         new Trigger(() -> driver2.getButton(GamepadKeys.Button.A))
@@ -104,7 +104,7 @@ public class Bee_Tele extends CommandOpMode {
         telemetry.addData("mFL get current position", "%7d",
                 mFL.getCurrentPosition());
 
-        telemetry.addData("flyWheelSpeed", bbbshooter.targetFlyWheelSpeedShort);
+//        telemetry.addData("flyWheelSpeed", bbbshooter.targetFlyWheelSpeedShort);
 
 //        telemetry.addData("Servo pose",sW.getPosition());
 

@@ -8,9 +8,9 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 public class BBBShooter extends SubsystemBase {
     DcMotorSimple mF;
     DcMotorEx mBR;
-    public static double targetFlyWheelSpeedShort;
-    public static double targetFlyWheelSpeedLong;
-    public static double targetFlyWheelSpeeds = targetFlyWheelSpeedShort;
+    public static double targetFlyWheelSpeedShort = 1100; //1150
+    public static double targetFlyWheelSpeedLong = 1250;
+    public static double targetFlyWheelSpeeds;
     double currentVelocity;
 
     public boolean bangBangActive;
@@ -19,8 +19,8 @@ public class BBBShooter extends SubsystemBase {
         mBR = hardwareMap.get(DcMotorEx.class, "mBR");
         mF = hardwareMap.get(DcMotorSimple.class, "mF");
         mF.setDirection(DcMotorSimple.Direction.REVERSE);
-        targetFlyWheelSpeedShort = 1150;
-        targetFlyWheelSpeedLong = 1250;
+
+        targetFlyWheelSpeeds = targetFlyWheelSpeedShort;
         currentVelocity = mBR.getVelocity();
         bangBangActive = true;
     }

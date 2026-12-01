@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.BarryBeeBenson;
 
-import static org.firstinspires.ftc.teamcode.BarryBeeBenson.BBBSubsystems.BBBShooter.targetFlyWheelSpeedShort;
+
+import static org.firstinspires.ftc.teamcode.BarryBeeBenson.BBBSubsystems.BBBShooter.targetFlyWheelSpeeds;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -80,6 +81,15 @@ bbbshooter.bangBangActive = true;
         mFL.setDirection(DcMotorSimple.Direction.REVERSE);
         mF.setDirection(DcMotorSimple.Direction.REVERSE);
 //SHOOTER
+//        new Trigger(() -> driver2.getButton(GamepadKeys.Button.DPAD_UP))
+//                .toggleWhenActive(new InstantCommand(() -> bbbshooter.on()),new InstantCommand(() -> bbbshooter.stop()));
+//
+//        new Trigger(() -> driver2.getRightY() > .1)
+//                .whileActiveOnce(new InstantCommand(() -> flyWheelSpeed -= 25));
+//
+//        new Trigger(() -> driver2.getRightY() < -.1)
+//                .whileActiveOnce(new InstantCommand(() -> flyWheelSpeed += 25));
+//
         new Trigger(() -> driver2.getButton(GamepadKeys.Button.DPAD_UP))
                 .whenActive(new InstantCommand(() -> bbbshooter.setShortTarget()));
 
@@ -87,10 +97,10 @@ bbbshooter.bangBangActive = true;
                 .whenActive(new InstantCommand(() -> bbbshooter.setLongTarget()));
 
         new Trigger(() -> driver2.getRightY() > .1)
-                .whileActiveOnce(new InstantCommand(() -> targetFlyWheelSpeedShort -= 25));
+                .whileActiveOnce(new InstantCommand(() -> targetFlyWheelSpeeds -= 25));
 
         new Trigger(() -> driver2.getRightY() < -.1)
-                .whileActiveOnce(new InstantCommand(() -> targetFlyWheelSpeedShort += 25));
+                .whileActiveOnce(new InstantCommand(() -> targetFlyWheelSpeeds += 25));
 
         //TRANSFER
 //        new Trigger(() -> driver2.getButton(GamepadKeys.Button.B))
@@ -171,7 +181,7 @@ bbbshooter.bangBangActive = true;
 
 
             telemetry.addData("mFL get current position", "%7d", mFL.getCurrentPosition());
-            telemetry.addData("Target FlyWheelSpeed", targetFlyWheelSpeedShort);
+            telemetry.addData("Target FlyWheelSpeed", targetFlyWheelSpeeds);
             telemetry.addData("Flywheel Speed", mBR.getVelocity());
             telemetry.addData("Windmill Servo pose",sI.getPower());
             telemetry.addData("Intake Motor Power", mI.getPower());

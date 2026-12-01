@@ -21,7 +21,7 @@ public class BBBAutoTrajectories {
     private static final PoseFactory poseFactory = PoseFactory.degrees();
 
 //gardenStart-gardenIntake-park
-    public static final Pose gardenStart = poseFactory.of(84.65, 130.9, 90);
+    public static final Pose gardenStart = poseFactory.of(81.65, 130.9, 90); // 2.5 inches left from left end
     public static final Pose gardenIntakeControl1 = poseFactory.of(120.5, 117, 0);
     public static final Pose gardenIntake = poseFactory.of(131, 130, 90);
     public static final Pose gardenIntakeFinal = poseFactory.of(131, 132, 95);
@@ -70,11 +70,11 @@ public static final Pose fsAudienceFlowerIntakeControlPoint = poseFactory.of(125
     }
 
 
-        public static final Pose audienceFlowerIntakeCP = poseFactory.of(67,134,0);
+        public static final Pose audienceFlowerIntakeCP = poseFactory.of(45,141,0);
         public static final Pose gaAudienceShootPose = poseFactory.of(81, 10, 270);
         public static final Pose faAudienceShootPose = poseFactory.of(84, 15, 270);
         public static Path gardenIntakeToAudienceShoot(){
-            return Paths.curve(gardenIntake, audienceFlowerIntakeCP, gaAudienceShootPose).linear(gardenIntake, gaAudienceShootPose);
+            return Paths.curve(gardenIntakeFinal, audienceFlowerIntakeCP, gaAudienceShootPose).linear(gardenIntake, gaAudienceShootPose);
         }
         public static final Pose audienceFlowerIntakeMidpoint = poseFactory.of(93.5, 36, 270);
         public static final Pose audienceFlowerIntakePose = poseFactory.of(93.5,7.5,270);
