@@ -90,7 +90,7 @@ bbbshooter.bangBangActive = true;
 //        new Trigger(() -> driver2.getRightY() < -.1)
 //                .whileActiveOnce(new InstantCommand(() -> flyWheelSpeed += 25));
 //
-        new Trigger(() -> driver2.getButton(GamepadKeys.Button.DPAD_UP))
+        new Trigger(() -> driver1.getButton(GamepadKeys.Button.DPAD_UP)) //临时变化，下次会议改成driver1
                 .whenActive(new InstantCommand(() -> bbbshooter.setShortTarget()));
 
         new Trigger (() -> driver2.getButton(GamepadKeys.Button.DPAD_DOWN))

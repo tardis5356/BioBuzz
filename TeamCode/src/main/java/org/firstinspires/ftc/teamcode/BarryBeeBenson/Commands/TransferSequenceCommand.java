@@ -15,7 +15,8 @@ public class TransferSequenceCommand extends SequentialCommandGroup {
                 new ParallelCommandGroup(
                         new InstantCommand(bbbtransfer::on),
                         new WaitCommand(4000)
-                ));
+                ),
+                new InstantCommand(bbbtransfer::stop));
     }
 }
 //                    new SequentialCommandGroup(
