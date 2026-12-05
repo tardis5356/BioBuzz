@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
@@ -90,11 +91,19 @@ bbbshooter.bangBangActive = true;
 //        new Trigger(() -> driver2.getRightY() < -.1)
 //                .whileActiveOnce(new InstantCommand(() -> flyWheelSpeed += 25));
 //
-        new Trigger(() -> driver1.getButton(GamepadKeys.Button.DPAD_UP)) //临时变化，下次会议改成driver1
-                .whenActive(new InstantCommand(() -> bbbshooter.setShortTarget()));
+        new Trigger(() -> driver2.getButton(GamepadKeys.Button.DPAD_DOWN))
+                .whenActive(
+//                        new ParallelCommandGroup(
+                        new InstantCommand(() -> bbbshooter.setShortTarget())//,
+                        //new InstantCommand(bbbintake::in))
+                );
 
-        new Trigger (() -> driver2.getButton(GamepadKeys.Button.DPAD_DOWN))
-                .whenActive(new InstantCommand(() -> bbbshooter.setLongTarget()));
+        new Trigger (() -> driver2.getButton(GamepadKeys.Button.DPAD_UP))
+                .whenActive(
+//                        new ParallelCommandGroup(
+                                new InstantCommand(() -> bbbshooter.setLongTarget())//,
+                             //   new InstantCommand(bbbintake::in))
+                );
 
         new Trigger(() -> driver2.getRightY() > .1)
                 .whileActiveOnce(new InstantCommand(() -> targetFlyWheelSpeeds -= 25));
@@ -137,7 +146,7 @@ bbbshooter.bangBangActive = true;
 
             FB = -gamepad1.left_stick_y * CURRENT_SPEED_MULTIPLIER;
             LR = gamepad1.left_stick_x * CURRENT_SPEED_MULTIPLIER;
-            Rotation = gamepad1.right_stick_x;
+            Rotation = gamepad1.right_stick_x * CURRENT_SPEED_MULTIPLIER;
 
             mFLPower = (FB + LR + Rotation);
             mFRPower = (FB - LR - Rotation);
@@ -165,14 +174,13 @@ bbbshooter.bangBangActive = true;
 
             if (gamepad2.y){
                 bbbtransfer.reverse();
-
             } else if (gamepad2.a){
                 bbbtransfer.on();
             }else {
                 bbbtransfer.stop();
             }
 
-            if (gamepad1.right_stick_button){
+            if (gamepad1.right_trigger > 0.5){
                 CURRENT_SPEED_MULTIPLIER = SLOW_SPEED_MULTIPLIER;
             } else {
                 CURRENT_SPEED_MULTIPLIER = FAST_SPEED_MULTIPLIER;

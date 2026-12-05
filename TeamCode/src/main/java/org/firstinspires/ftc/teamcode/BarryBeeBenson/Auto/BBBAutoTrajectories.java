@@ -8,8 +8,10 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
+import com.pedropathing.paths.interpolator.Interpolator;
 
 import org.firstinspires.ftc.teamcode.BarryBeeBenson.BBBGlobalVariables;
+import org.firstinspires.ftc.teamcode.BarryBeeBenson.pedroPathing.Constants;
 
 public class BBBAutoTrajectories {
 
@@ -22,9 +24,9 @@ public class BBBAutoTrajectories {
 
 //gardenStart-gardenIntake-park
     public static final Pose gardenStart = poseFactory.of(81.65, 130.9, 90); // 2.5 inches left from left end
-    public static final Pose gardenIntakeControl1 = poseFactory.of(120.5, 117, 0);
-    public static final Pose gardenIntake = poseFactory.of(131, 128, 90);
-    public static final Pose gardenIntakeFinal = poseFactory.of(131, 130, 95);
+    public static final Pose gardenIntakeControl1 = poseFactory.of(140, 107, 0);
+    public static final Pose gardenIntake = poseFactory.of(130, 128.5, 90);
+    public static final Pose gardenIntakeFinal = poseFactory.of(130, 129, 90);
 
     public static Path gardenStartToIntake() {
         return Paths.curve(gardenStart, gardenIntakeControl1, gardenIntake).linear(gardenStart, gardenIntake);
@@ -34,7 +36,7 @@ public class BBBAutoTrajectories {
     public static final Pose gardenParkPose = poseFactory.of(125, 41, 270);
     public static final Pose gardenParkControl2 = poseFactory.of(110, 98, 90);
 
-    public static Path GardenIntakeToPark() {
+    public static Path gardenIntakeToPark() {
         return Paths.curve(gardenIntakeFinal, gardenParkControl2, gardenParkPose).linear(gardenIntake, gardenParkPose);
     }
 //loadingZoneStartToPark
@@ -70,13 +72,37 @@ public static final Pose fsAudienceFlowerIntakeControlPoint = poseFactory.of(125
     }
 
 
-        public static final Pose audienceFlowerIntakeCP = poseFactory.of(45,141,0);
+        public static final Pose audienceFlowerIntakeCP = poseFactory.of(122,39,0);
         public static final Pose gaAudienceShootPose = poseFactory.of(81, 12, 270); //10
         public static final Pose faAudienceShootPose = poseFactory.of(84, 15, 270);
-        public static Path gardenIntakeToAudienceShoot(){
-            return Paths.curve(gardenIntakeFinal, audienceFlowerIntakeCP, gaAudienceShootPose).linear(gardenIntake, gaAudienceShootPose);
-        }
-        public static final Pose audienceFlowerIntakePose = poseFactory.of(93.5,7.5,270);
+//        public static Path gardenIntakeToAudienceShoot(){
+//            return Paths.curve(gardenIntakeFinal, audienceFlowerIntakeCP, gaAudienceShootPose).linear(gardenIntake, gaAudienceShootPose);
+//        }
+
+
+
+
+
+
+    public static final Pose start = poseFactory.of(132.287, 131.9383, 90);
+    public static final Pose path1Control1 = poseFactory.of(102.4174, 123.9297, 0);
+    public static final Pose path1Control2 = poseFactory.of(136.0291, 70.1918, 0);
+    public static final Pose path1Segment1Start = poseFactory.of(81, 12, 90);
+    public static final Pose path1Segment1End = poseFactory.of(81, 12, 0);
+    public static final Pose path1Segment3Start = poseFactory.of(81, 12, -143.0739);
+    public static final Pose path1Segment3End = poseFactory.of(81, 12, 270);
+
+    public static Path gardenIntakeToAudienceShoot() {
+        return Paths.curve(gardenIntakeFinal, path1Control1, path1Control2, gaAudienceShootPose).heading(Interpolator.piecewise().until(0.1287, Interpolator.linear(path1Segment1Start, path1Segment1End)).until(0.8995, Interpolator.tangent).until(1, Interpolator.linear(path1Segment3Start, path1Segment3End)));
+    };
+
+
+
+
+
+
+
+
         public static Path audienceShootToAudienceFlowerIntakeMidpoint(){
             return Paths.line(gaAudienceShootPose,audienceFlowerIntakeMidpoint).linear(gaAudienceShootPose, audienceFlowerIntakeMidpoint);
         };
@@ -109,9 +135,11 @@ public static final Pose fsAudienceFlowerIntakeControlPoint = poseFactory.of(125
 
         public static final Pose cp1gardenIntakeToAudienceFlowerIntake = poseFactory.of(95, 130, 0);
         public static final Pose cp2gardenIntakeToAudienceFlowerIntake = poseFactory.of(127, 21, 0);
-        public static final Pose audienceFlowerIntakeMidpoint = poseFactory.of(93.5, 23, 270);
-        public static final Pose AudienceWigglingLeft = poseFactory.of(92, 8.75, 270);
-        public static final Pose AudienceWigglingRight = poseFactory.of(95, 8.454, 270);
+        public static final Pose audienceFlowerIntakeMidpoint = poseFactory.of(93.5, 38, 283);
+    public static final Pose audienceFlowerIntakePose = poseFactory.of(93.5,8,270);
+    public static final Pose audienceFlowerShootPose = poseFactory.of(93.5,9,283); // check y
+    public static final Pose audienceWigglingLeft = poseFactory.of(92, 8, 270);
+        public static final Pose audienceWigglingRight = poseFactory.of(95, 8, 270);
 
         public static Path gardenIntakePoseToAudienceFlowerIntakeMidpoint() {
             return Paths.curve(gardenIntake, cp1gardenIntakeToAudienceFlowerIntake, cp2gardenIntakeToAudienceFlowerIntake, audienceFlowerIntakeMidpoint).linear(gardenIntake, audienceFlowerIntakeMidpoint);
@@ -121,14 +149,17 @@ public static final Pose fsAudienceFlowerIntakeControlPoint = poseFactory.of(125
             return line(audienceFlowerIntakeMidpoint, audienceFlowerIntakePose).linear(audienceFlowerIntakeMidpoint, audienceFlowerIntakeMidpoint);
         }
 
-        public static Path AudienceFlowerIntakeToAudienceWigglingLeft() {
-            return Paths.line(audienceFlowerIntakeMidpoint, AudienceWigglingLeft).constant(AudienceWigglingLeft);
+        public static Path AudienceFlowerWigglingLeft() {
+            return Paths.line(audienceFlowerIntakeMidpoint, audienceWigglingLeft).constant(audienceWigglingLeft);
         }
 
-        public static Path AudienceWigglingLeftToAudienceWigglingRight() {
-            return Paths.line(AudienceWigglingRight, AudienceWigglingRight).linear(AudienceWigglingRight, AudienceWigglingRight);
+        public static Path AudienceFlowerWigglingRight() {
+            return Paths.line(audienceWigglingLeft, audienceWigglingRight).constant(audienceWigglingRight);
         }
 
+        public static Path AudienceFlowerWigglingRightToShoot(){
+            return Paths.line(audienceWigglingRight, audienceFlowerShootPose).constant(audienceFlowerShootPose);
+        }
 
 //    public Path reverse(Path originalPath) {
 //
@@ -188,9 +219,6 @@ public static final Pose fsAudienceFlowerIntakeControlPoint = poseFactory.of(125
 //        }
 //    }
 
-    public static Path gardenIntakeToLoadingZoneShoot;
-
-    public static Path allianceFlowerIntakeToLoadingZoneShoot;
 
     public static void generateTrajectories(Follower follower , BBBAuto.StartChoice startChoice, BBBAuto.IntakeChoice intakeChoice) {
 

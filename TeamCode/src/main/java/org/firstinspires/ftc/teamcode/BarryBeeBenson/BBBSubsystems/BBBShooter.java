@@ -9,7 +9,7 @@ public class BBBShooter extends SubsystemBase {
     DcMotorSimple mF;
     DcMotorEx mBR;
     public static double targetFlyWheelSpeedShort = 1100; //1150
-    public static double targetFlyWheelSpeedLong = 1250;
+    public static double targetFlyWheelSpeedLong = 1200;
     public static double targetFlyWheelSpeeds;
     double currentVelocity;
 

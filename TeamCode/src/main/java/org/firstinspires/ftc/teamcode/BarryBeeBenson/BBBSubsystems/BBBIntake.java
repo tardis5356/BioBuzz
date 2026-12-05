@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.BioBuzzBot.Subsystems.BotPositions;
 import org.firstinspires.ftc.teamcode.BioBuzzBot.Subsystems.Intake;
 
 public class BBBIntake extends SubsystemBase {
-    DcMotorSimple mI;
+   public DcMotorSimple mI;
     CRServo sIL, sIR;
 
     public enum Intake_State {IN, STOP, OUT}
@@ -36,6 +36,14 @@ public class BBBIntake extends SubsystemBase {
         mI.setPower(-1);
         sIL.setPower(-1);
         sIR.setPower(1);
+
+        intake_State = BBBIntake.Intake_State.IN;
+    }
+
+    public void motorIn() {
+        mI.setPower(-1);
+        sIL.setPower(0);
+        sIR.setPower(0);
 
         intake_State = BBBIntake.Intake_State.IN;
     }

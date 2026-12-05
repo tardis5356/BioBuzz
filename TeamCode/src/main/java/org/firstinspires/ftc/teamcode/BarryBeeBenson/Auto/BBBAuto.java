@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.BarryBeeBenson.Auto;
 
-//import static org.firstinspires.ftc.teamcode.BarryBeeBenson.Auto.BBBAutoTrajectories.startPose;
 import static org.firstinspires.ftc.teamcode.BarryBeeBenson.BBBGlobalVariables.inBBBAuto;
 
 import static org.firstinspires.ftc.teamcode.BarryBeeBenson.Auto.BBBAutoTrajectories.startPose;
@@ -40,7 +39,8 @@ public class BBBAuto extends OpMode {
     private BBBGlobalVariables.AColor aColor;
 
     public enum StartChoice {
-        GARDEN,
+        GARDEN_LONG,
+        GARDEN_SHORT,
         LOADING_ZONE_PARK,
         ALLIANCE_FLOWER;
 
@@ -102,9 +102,10 @@ public class BBBAuto extends OpMode {
         if (gamepad2.b) aColor = BBBGlobalVariables.AColor.RED;
 
         // 2. Position Selection
-        if (gamepad2.dpad_up)    startChoice = StartChoice.GARDEN;
+        if (gamepad2.dpad_up)    startChoice = StartChoice.GARDEN_LONG;
         if (gamepad2.dpad_right) startChoice = StartChoice.ALLIANCE_FLOWER;
         if (gamepad2.dpad_down)  startChoice = StartChoice.LOADING_ZONE_PARK;
+        if (gamepad2.dpad_left)  startChoice = StartChoice.GARDEN_SHORT;
 
         // 3. Transit Selection
         if (gamepad1.dpad_up)    intakeChoice = IntakeChoice.GARDEN_INTAKE;
