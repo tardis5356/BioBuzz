@@ -93,7 +93,9 @@ public class BBBAuto extends OpMode {
 
         handleInput();
         printEASITelemetry();
-
+        bbbshooter.stop();
+        CommandScheduler.getInstance().run();
+bbbtransfer.periodic();
     }
 
     private void handleInput() {
@@ -124,7 +126,7 @@ public class BBBAuto extends OpMode {
 
     @Override
     public void start() {
-
+        bbbshooter.on();
         BBBAutoTrajectories.generateTrajectories(follower,startChoice, intakeChoice);
         startPose = BBBAutoTrajectories.gardenStart;
         follower.setPose(startPose);

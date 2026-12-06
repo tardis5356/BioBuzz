@@ -5,18 +5,22 @@ import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 
+import org.firstinspires.ftc.teamcode.BarryBeeBenson.BBBSubsystems.BBBIntake;
 import org.firstinspires.ftc.teamcode.BarryBeeBenson.BBBSubsystems.BBBShooter;
 import org.firstinspires.ftc.teamcode.BarryBeeBenson.BBBSubsystems.BBBTransfer;
 
 public class TransferSequenceCommand extends SequentialCommandGroup {
-    public TransferSequenceCommand(BBBTransfer bbbtransfer) {
+    public TransferSequenceCommand(BBBTransfer bbbtransfer, BBBIntake bbbIntake) {
         addCommands(
                 //TODO Check the waits and sequence
                 new ParallelCommandGroup(
                         new InstantCommand(bbbtransfer::on),
-                        new WaitCommand(4000)
+                        new WaitCommand(4000),
+                        new InstantCommand(bbbIntake::motorIn)
+
                 ),
                 new InstantCommand(bbbtransfer::stop));
+        new InstantCommand(bbbIntake::stop);
     }
 }
 //                    new SequentialCommandGroup(

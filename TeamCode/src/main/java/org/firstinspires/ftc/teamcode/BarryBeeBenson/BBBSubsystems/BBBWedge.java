@@ -26,4 +26,7 @@ public class BBBWedge extends SubsystemBase {
     public void down() {
         sW.setPosition(0.365);
     }
+    public void autoFlowerMove(){
+        sW.setPosition(0.42);
+    }
 }
