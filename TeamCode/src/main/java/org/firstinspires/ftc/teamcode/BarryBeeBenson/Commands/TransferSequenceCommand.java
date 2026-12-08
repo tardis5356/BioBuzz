@@ -15,12 +15,17 @@ public class TransferSequenceCommand extends SequentialCommandGroup {
                 //TODO Check the waits and sequence
                 new ParallelCommandGroup(
                         new InstantCommand(bbbtransfer::on),
-                        new WaitCommand(4000),
+                        new WaitCommand(1500),//4000 in total
                         new InstantCommand(bbbIntake::motorIn)
-
                 ),
-                new InstantCommand(bbbtransfer::stop));
-        new InstantCommand(bbbIntake::stop);
+                new InstantCommand(bbbtransfer::stop),
+                new WaitCommand(800),
+                new ParallelCommandGroup(
+                        new InstantCommand(bbbtransfer::on),
+                        new WaitCommand(1500)//4000
+                ),
+                new InstantCommand(bbbtransfer::stop),
+                new InstantCommand(bbbIntake::stop));
     }
 }
 //                    new SequentialCommandGroup(

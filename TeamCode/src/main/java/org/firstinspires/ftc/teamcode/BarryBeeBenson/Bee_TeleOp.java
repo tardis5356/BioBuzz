@@ -18,6 +18,10 @@ import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
 
+import org.firstinspires.ftc.teamcode.BarryBeeBenson.pedroPathing.procedures.Tests;
+//import com.pedropathing.follower.Follower;
+//import com.pedropathing.localization.Pose;
+//import com.pedropathing.localization.Localizer;
 import org.firstinspires.ftc.teamcode.BarryBeeBenson.BBBSubsystems.BBBTransfer;
 import org.firstinspires.ftc.teamcode.BarryBeeBenson.BBBSubsystems.BBBIntake;
 import org.firstinspires.ftc.teamcode.BarryBeeBenson.BBBSubsystems.BBBShooter;
@@ -74,6 +78,8 @@ public class Bee_TeleOp extends LinearOpMode {
         sW = hardwareMap.get(Servo.class, "sW");
         driver1 = new GamepadEx(gamepad1);
         driver2 = new GamepadEx(gamepad2);
+
+
 
         CURRENT_SPEED_MULTIPLIER = FAST_SPEED_MULTIPLIER;
 
@@ -200,7 +206,6 @@ bbbshooter.bangBangActive = true;
             telemetry.addData("transfer condition", bbbtransfer.autoWindmill);
             telemetry.addData("transfer condition", bbbtransfer.windmillOn);
             telemetry.addData("transfer condition", bbbtransfer.windmillReverse);
-
 
 
 

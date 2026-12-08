@@ -15,7 +15,7 @@ public class BBBTransfer extends SubsystemBase {
 
    public boolean autoWindmill;
 
-    double defaultWindmillPosition = 0.24;
+    double defaultWindmillPosition = 0.3;
 
     double windmillTolerance;
 
@@ -40,7 +40,7 @@ public class BBBTransfer extends SubsystemBase {
             if (windmillReverse){
                 sI.setPower(1);
             }else{
-                sI.setPower(-1);
+                sI.setPower(-0.9);
             }
 
         }

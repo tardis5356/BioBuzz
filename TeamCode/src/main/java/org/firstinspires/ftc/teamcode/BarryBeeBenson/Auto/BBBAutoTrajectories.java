@@ -47,8 +47,8 @@ public class BBBAutoTrajectories {
     }
 
 //gardenStart-flowerintake-park
-public static final Pose scoringFlowerIntakeMidpoint = poseFactory.of(109.9274, 95, 0);
-    public static final Pose flowerIntakePose = poseFactory.of(134, 95, 0);
+public static final Pose scoringFlowerIntakeMidpoint = poseFactory.of(114, 95, 0);
+    public static final Pose flowerIntakePose = poseFactory.of(130, 95, 0);
 
 
     public static Path gardenStartToFlowerIntakeMidpoint() {
@@ -90,13 +90,17 @@ public static final Pose fsAudienceFlowerIntakeControlPoint = poseFactory.of(125
     public static final Pose path1Segment1End = poseFactory.of(81, 12, 0);
     public static final Pose path1Segment3Start = poseFactory.of(81, 12, -143.0739);
     public static final Pose path1Segment3End = poseFactory.of(81, 12, 270);
+    public static final Pose path1Segment4Start = poseFactory.of(81, 12, -128.0622);
+    public static final Pose path1Segment4End = poseFactory.of(81, 12, 270);
+
+//    public static Path gardenIntakeToAudienceShoot() {
+//        return Paths.curve(gardenIntakeFinal, path1Control1, path1Control2, gaAudienceShootPose).heading(Interpolator.piecewise().until(0.1367, Interpolator.linear(path1Segment1Start, path1Segment1End)).until(0.8995, Interpolator.tangent).until(1, Interpolator.linear(path1Segment3Start, path1Segment3End)));
+//    };
+
 
     public static Path gardenIntakeToAudienceShoot() {
-        return Paths.curve(gardenIntakeFinal, path1Control1, path1Control2, gaAudienceShootPose).heading(Interpolator.piecewise().until(0.1287, Interpolator.linear(path1Segment1Start, path1Segment1End)).until(0.8995, Interpolator.tangent).until(1, Interpolator.linear(path1Segment3Start, path1Segment3End)));
-    };
-
-
-
+        return Paths.curve(gardenIntakeFinal, path1Control1, path1Control2, gaAudienceShootPose).heading(Interpolator.piecewise().until(0.39, Interpolator.linear(path1Segment1Start, path1Segment1End)).until(0.4853, Interpolator.tangent).until(0.8995, Interpolator.tangent).until(1, Interpolator.linear(path1Segment4Start, path1Segment4End)));
+    }
 
 
 
@@ -162,7 +166,7 @@ public static final Pose fsAudienceFlowerIntakeControlPoint = poseFactory.of(125
             return Paths.line(audienceFlowerIntakeMidpoint, gaAudienceShootPose).constant(gaAudienceShootPose);
         }
 
-    private static final Pose point2 = poseFactory.of(125, 31.2965, 178.9941);
+    private static final Pose point2 = poseFactory.of(125, 29, 178.9941);
     private static final Pose point2Control1 = poseFactory.of(80.9, 32.1973, 0);
     public static Path Park() {
         return Paths.curve(gaAudienceShootPose, point2Control1, point2).reverseTangent();
