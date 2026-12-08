@@ -13,6 +13,7 @@ public class TransferSequenceCommand extends SequentialCommandGroup {
     public TransferSequenceCommand(BBBTransfer bbbtransfer, BBBIntake bbbIntake) {
         addCommands(
                 //TODO Check the waits and sequence
+                new InstantCommand(()-> bbbtransfer.autoWindmill = true),
                 new ParallelCommandGroup(
                         new InstantCommand(bbbtransfer::on),
                         new WaitCommand(1500),//4000 in total
@@ -24,8 +25,10 @@ public class TransferSequenceCommand extends SequentialCommandGroup {
                         new InstantCommand(bbbtransfer::on),
                         new WaitCommand(1500)//4000
                 ),
-                new InstantCommand(bbbtransfer::stop),
-                new InstantCommand(bbbIntake::stop));
+                new InstantCommand(()-> bbbtransfer.autoWindmill = false),
+                new InstantCommand(bbbIntake::stop),
+                new InstantCommand(bbbtransfer::stop));
+
     }
 }
 //                    new SequentialCommandGroup(
