@@ -26,7 +26,7 @@ public class BBBAutoGenerator {
             BBBTransfer bbbtransfer,
             BBBWedge bbbwedge,
             BBBAuto.StartChoice startChoice,
-            BBBAuto.IntakeChoice intakeChoice
+            BBBAuto.ParkingChoice parkingChoice
     ) {
         List<Command> seq = new ArrayList<>();
         if (startChoice == BBBAuto.StartChoice.LOADING_ZONE_PARK) {
@@ -35,34 +35,15 @@ public class BBBAutoGenerator {
             );
         }
 
-        if (startChoice == BBBAuto.StartChoice.ALLIANCE_FLOWER) {
+        if (startChoice == BBBAuto.StartChoice.LZ_SECOND_SCORING){
             seq.add(new ParallelCommandGroup(
-                    new WaitCommand(2000),
+                    new WaitCommand(2000), // might be able to cut
                     new InstantCommand(() -> bbbshooter.setShortTarget())
             ));
             seq.add(new TransferSequenceCommand(bbbtransfer, bbbintake));
-            seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.gardenStartToFlowerIntakeMidpoint()));
-            seq.add(new InstantCommand(() -> bbbwedge.down()));
-            seq.add(new ParallelCommandGroup(
-                    new FollowPathCommand(follower, BBBAutoTrajectories.flowerIntakeMidpointToFlowerIntakePose()),
-                    new InstantCommand(() -> bbbintake.in()),
-                    new WaitCommand(6500)
-            ));
-            seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.flowerIntakePoseToFlowerIntakeMidpoint()));
-            seq.add(new InstantCommand(() -> bbbwedge.up()));
-            //SHOOT
-            seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.flowerIntakeMidpointToAudienceShoot()));
-            seq.add(new WaitCommand(800));
-            seq.add(new ParallelCommandGroup(
-                            new WaitCommand(4000),
-//                    new InstantCommand (() -> bbbintake.in()),
-                            new InstantCommand(() -> bbbshooter.setShortTarget()),
-                            new TransferSequenceCommand(bbbtransfer, bbbintake)
-                    )
-            );
+
             seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.audienceShootToAudienceFlowerIntakeMidpoint()));
             seq.add(new InstantCommand(bbbwedge::down));
-//          seq.add(new WaitCommand(500));
             seq.add(new ParallelCommandGroup(
                     new InstantCommand(bbbintake::in),
                     new SequentialCommandGroup(
@@ -78,17 +59,83 @@ public class BBBAutoGenerator {
                             new InstantCommand(bbbwedge::up))));
             seq.add(new WaitCommand(300));
             seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.AudienceFlowerIntakeMidpointToShoot()));
-//            seq.add(new InstantCommand(bbbwedge::up));
             seq.add(new ParallelCommandGroup(
                             new InstantCommand(() -> bbbshooter.setShortTarget()),
                             new TransferSequenceCommand(bbbtransfer, bbbintake)
                     )
             );
-//            seq.add(new InstantCommand(()->bbbtransfer.stop()));
-//            seq.add(new InstantCommand(() -> bbbshooter.stop()));
-            seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.Park()));
+            seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.gaAudiencePark()));
 
         }
+
+            if (startChoice == BBBAuto.StartChoice.GARDEN_SHORT) {
+                seq.add(new ParallelCommandGroup(
+                        new WaitCommand(2000), // might be able to cut
+                        new InstantCommand(() -> bbbshooter.setShortTarget())
+                ));
+                seq.add(new TransferSequenceCommand(bbbtransfer, bbbintake));
+                seq.add(new ParallelCommandGroup(
+                        new InstantCommand(bbbintake::in),
+                        new FollowPathCommand(follower, BBBAutoTrajectories.gardenStartToIntake()),
+                        new SequentialCommandGroup(
+                                new WaitCommand(1000),
+                                new InstantCommand(bbbwedge::down))
+                ));
+                seq.add(new WaitCommand(2000));
+                seq.add(new InstantCommand(bbbwedge::up));
+                seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.gardenIntakeToPark()));
+            };
+//                seq.add(new ParallelCommandGroup(
+//                        new WaitCommand(2000),
+//                        new InstantCommand(() -> bbbshooter.setShortTarget())
+//                ));
+//                seq.add(new TransferSequenceCommand(bbbtransfer, bbbintake));
+//                seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.gardenStartToFlowerIntakeMidpoint()));
+//                seq.add(new InstantCommand(() -> bbbwedge.down()));
+//                seq.add(new ParallelCommandGroup(
+//                        new FollowPathCommand(follower, BBBAutoTrajectories.flowerIntakeMidpointToFlowerIntakePose()),
+//                        new InstantCommand(() -> bbbintake.in()),
+//                        new WaitCommand(6500)
+//                ));
+//                seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.flowerIntakePoseToFlowerIntakeMidpoint()));
+//                seq.add(new InstantCommand(() -> bbbwedge.up()));
+//                //SHOOT
+//                seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.flowerIntakeMidpointToAudienceShoot()));
+//                seq.add(new WaitCommand(800));
+//                seq.add(new ParallelCommandGroup(
+//                                new WaitCommand(4000),
+////                    new InstantCommand (() -> bbbintake.in()),
+//                                new InstantCommand(() -> bbbshooter.setShortTarget()),
+//                                new TransferSequenceCommand(bbbtransfer, bbbintake)
+//                        )
+//                );
+//                seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.audienceShootToAudienceFlowerIntakeMidpoint()));
+//                seq.add(new InstantCommand(bbbwedge::down));
+////          seq.add(new WaitCommand(500));
+//                seq.add(new ParallelCommandGroup(
+//                        new InstantCommand(bbbintake::in),
+//                        new SequentialCommandGroup(
+//                                new WaitCommand(200),
+//                                new FollowPathCommand(follower, BBBAutoTrajectories.AudienceFlowerIntakeMidpointToAudienceFlowerIntake())
+//                        )));
+//                seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.AudienceFlowerWigglingLeft()));
+//                seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.AudienceFlowerWigglingRight()));
+//                seq.add(new ParallelCommandGroup(
+//                        new FollowPathCommand(follower, BBBAutoTrajectories.AudienceFlowerIntakeToAudienceFlowerIntakeMidpoint()),
+//                        new ParallelCommandGroup(
+//                                new WaitCommand(500),
+//                                new InstantCommand(bbbwedge::up))));
+//                seq.add(new WaitCommand(300));
+//                seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.AudienceFlowerIntakeMidpointToShoot()));
+////            seq.add(new InstantCommand(bbbwedge::up));
+//                seq.add(new ParallelCommandGroup(
+//                                new InstantCommand(() -> bbbshooter.setShortTarget()),
+//                                new TransferSequenceCommand(bbbtransfer, bbbintake)
+//                        )
+//                );
+////            seq.add(new InstantCommand(()->bbbtransfer.stop()));
+////            seq.add(new InstantCommand(() -> bbbshooter.stop()));
+//                seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.gaAudiencePark()));
 
 
         if (startChoice == BBBAuto.StartChoice.GARDEN_LONG) {
@@ -112,22 +159,19 @@ public class BBBAutoGenerator {
                             new WaitCommand(2000),
                             new InstantCommand(bbbwedge::up)
                     )
-//            new InstantCommand(bbbintake::stop)
-
             ));
             seq.add(new WaitCommand(800));
             seq.add(new ParallelCommandGroup(
-                            new InstantCommand(() -> bbbshooter.setShortTarget()),
-                            new TransferSequenceCommand(bbbtransfer, bbbintake))
+                    new InstantCommand(() -> bbbshooter.setShortTarget()),
+                    new TransferSequenceCommand(bbbtransfer, bbbintake))
             );
             seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.audienceShootToAudienceFlowerIntakeMidpoint()));
             seq.add(new InstantCommand(bbbwedge::down));
-//          seq.add(new WaitCommand(500));
             seq.add(new ParallelCommandGroup(
                     new InstantCommand(bbbintake::in),
                     new SequentialCommandGroup(
                             new WaitCommand(200),
-                    new FollowPathCommand(follower, BBBAutoTrajectories.AudienceFlowerIntakeMidpointToAudienceFlowerIntake())
+                            new FollowPathCommand(follower, BBBAutoTrajectories.AudienceFlowerIntakeMidpointToAudienceFlowerIntake())
                     )));
             seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.AudienceFlowerWigglingLeft()));
             seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.AudienceFlowerWigglingRight()));
@@ -136,23 +180,21 @@ public class BBBAutoGenerator {
                     new ParallelCommandGroup(
                             new WaitCommand(500),
                             new InstantCommand(bbbwedge::up))));
-seq.add(new WaitCommand(300));
+            seq.add(new WaitCommand(300));
             seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.AudienceFlowerIntakeMidpointToShoot()));
-//            seq.add(new InstantCommand(bbbwedge::up));
             seq.add(new ParallelCommandGroup(
                             new InstantCommand(() -> bbbshooter.setShortTarget()),
                             new TransferSequenceCommand(bbbtransfer, bbbintake)
                     )
             );
-//            seq.add(new InstantCommand(()->bbbtransfer.stop()));
-//            seq.add(new InstantCommand(() -> bbbshooter.stop()));
-            seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.Park()));
-//            seq.add(new ParallelCommandGroup(
-//                    new FollowPathCommand(follower, BBBAutoTrajectories.audienceFlowerIntakeMidpointToAudienceFlowerIntake()),
-//                    new InstantCommand(() -> bbbintake.in()),
-//                    new WaitCommand(6000)
-//            ));
-
+            seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.gaScoringPark()));
+//TODO: check this selectable parking position
+//            if (parkingChoice == BBBAuto.ParkingChoice.SCORING) {
+//                seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.gaScoringPark()));
+//            }
+//            if (parkingChoice == BBBAuto.ParkingChoice.AUDIENCE) {
+//                seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.gaAudiencePark()));
+//            }
         }
 
 

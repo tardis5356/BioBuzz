@@ -1,5 +1,8 @@
 package org.firstinspires.ftc.teamcode.BarryBeeBenson.Auto;
 
+import static org.firstinspires.ftc.teamcode.BarryBeeBenson.Auto.BBBAutoTrajectories.gaAudienceShootPose;
+import static org.firstinspires.ftc.teamcode.BarryBeeBenson.Auto.BBBAutoTrajectories.gardenStart;
+import static org.firstinspires.ftc.teamcode.BarryBeeBenson.Auto.BBBAutoTrajectories.loadingZoneStart;
 import static org.firstinspires.ftc.teamcode.BarryBeeBenson.BBBGlobalVariables.inBBBAuto;
 
 import static org.firstinspires.ftc.teamcode.BarryBeeBenson.Auto.BBBAutoTrajectories.startPose;
@@ -7,6 +10,7 @@ import static org.firstinspires.ftc.teamcode.BarryBeeBenson.Auto.BBBAutoTrajecto
 import android.util.Log;
 
 import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -37,12 +41,25 @@ public class BBBAuto extends OpMode {
 //    private Wedge wedge;
 
     private BBBGlobalVariables.AColor aColor;
+    private Pose getSelectedStartPose() {
+        switch(startChoice) {
+            case GARDEN_SHORT:
+                return /*startPose =*/ gardenStart;
+            case LOADING_ZONE_PARK:
+                return /*startPose =*/ loadingZoneStart;
+            case GARDEN_LONG:
+                return /*startPose =*/ gardenStart;
+            case LZ_SECOND_SCORING:
+                return /*startPose =*/ gaAudienceShootPose;
+            default: return gardenStart;
+        }}
+
 
     public enum StartChoice {
         GARDEN_LONG,
         GARDEN_SHORT,
         LOADING_ZONE_PARK,
-        ALLIANCE_FLOWER;
+        LZ_SECOND_SCORING;
 
 //        private static final StartChoice[] VALUES = values();
 //        private final int start;
@@ -63,14 +80,14 @@ public class BBBAuto extends OpMode {
 //        }
     }
 
-    public enum IntakeChoice {
-        GARDEN_INTAKE,
-        FLOWER_SCORING,
-        FLOWER_AUDIENCE
+    public enum ParkingChoice {
+        AUDIENCE,
+        SCORING,
+        AUDIENCE_CORNER
     }
 
     StartChoice startChoice;
-    IntakeChoice intakeChoice;
+    ParkingChoice parkingChoice;
 
 
     @Override
@@ -78,6 +95,7 @@ public class BBBAuto extends OpMode {
         inBBBAuto = true;
         CommandScheduler.getInstance().reset();
         follower = Constants.create(hardwareMap);
+        startChoice = StartChoice.GARDEN_LONG;
 
 
         bbbintake = new BBBIntake(hardwareMap);
@@ -95,7 +113,7 @@ public class BBBAuto extends OpMode {
         printEASITelemetry();
         bbbshooter.stop();
         CommandScheduler.getInstance().run();
-bbbtransfer.periodic();
+        bbbtransfer.periodic();
     }
 
     private void handleInput() {
@@ -105,32 +123,46 @@ bbbtransfer.periodic();
 
         // 2. Position Selection
         if (gamepad2.dpad_up)    startChoice = StartChoice.GARDEN_LONG;
-        if (gamepad2.dpad_right) startChoice = StartChoice.ALLIANCE_FLOWER;
+        if (gamepad2.dpad_right) startChoice = StartChoice.LZ_SECOND_SCORING;
         if (gamepad2.dpad_down)  startChoice = StartChoice.LOADING_ZONE_PARK;
         if (gamepad2.dpad_left)  startChoice = StartChoice.GARDEN_SHORT;
 
         // 3. Transit Selection
-        if (gamepad1.dpad_up)    intakeChoice = IntakeChoice.GARDEN_INTAKE;
-        if (gamepad1.dpad_right) intakeChoice = IntakeChoice.FLOWER_SCORING;
-        if (gamepad1.dpad_down)  intakeChoice = IntakeChoice.FLOWER_AUDIENCE;
+        if (gamepad1.dpad_up)    parkingChoice = ParkingChoice.AUDIENCE;
+        if (gamepad1.dpad_right) parkingChoice = ParkingChoice.SCORING;
+        if (gamepad1.dpad_down)  parkingChoice = ParkingChoice.AUDIENCE_CORNER;
     }
 
 
 
     private void printEASITelemetry() {
         telemetry.addData("AllianceColor", aColor);
-        telemetry.addData("TransitChoice", intakeChoice);
+        telemetry.addData("TransitChoice", parkingChoice);
         telemetry.addData("StartChoice", startChoice);
         telemetry.update();
     }
 
+
     @Override
     public void start() {
+
         bbbshooter.on();
-        BBBAutoTrajectories.generateTrajectories(follower,startChoice, intakeChoice);
-        startPose = BBBAutoTrajectories.gardenStart;
+
+        // Get selected starting position
+        startPose = getSelectedStartPose();
+
+        // Set robot's initial localization
         follower.setPose(startPose);
+
+        // Generate trajectories based on selections
+        BBBAutoTrajectories.generateTrajectories(
+                follower,
+                startChoice,
+                parkingChoice
+        );
+
         follower.update();
+
         SequentialCommandGroup auto = BBBAutoGenerator.buildAuto(
                 follower,
                 bbbintake,
@@ -138,12 +170,32 @@ bbbtransfer.periodic();
                 bbbtransfer,
                 bbbwedge,
                 startChoice,
-                intakeChoice
+                parkingChoice
         );
-        CommandScheduler.getInstance().schedule(
-                auto
-        );
+
+        CommandScheduler.getInstance().schedule(auto);
     }
+////
+//    @Override
+//    public void start() {
+//        bbbshooter.on();
+//        BBBAutoTrajectories.generateTrajectories(follower,startChoice, parkingChoice);
+//        startPose = BBBAutoTrajectories.gardenStart;
+//        follower.setPose(startPose);
+//        follower.update();
+//        SequentialCommandGroup auto = BBBAutoGenerator.buildAuto(
+//                follower,
+//                bbbintake,
+//                bbbshooter,
+//                bbbtransfer,
+//                bbbwedge,
+//                startChoice,
+//                parkingChoice
+//        );
+//        CommandScheduler.getInstance().schedule(
+//                auto
+//        );
+//    }
 
     @Override
     public void loop() {

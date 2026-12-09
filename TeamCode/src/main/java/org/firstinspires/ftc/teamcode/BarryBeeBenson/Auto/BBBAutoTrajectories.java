@@ -36,14 +36,14 @@ public class BBBAutoTrajectories {
     public static final Pose gardenParkControl2 = poseFactory.of(110, 98, 90);
 
     public static Path gardenIntakeToPark() {
-        return Paths.curve(gardenIntakeFinal, gardenParkControl2, gardenParkPose).linear(gardenIntake, gardenParkPose);
+        return Paths.curve(gardenIntake, path1Control1, scoringParkPose).linear(gardenIntake, scoringParkPose);
     }
 //loadingZoneStartToPark
-    public static final Pose loadingZoneStart = poseFactory.of(132.5, 7.5, 270);
+    public static final Pose loadingZoneStart = poseFactory.of(121, 10, 270);
     public static final Pose parkPose = poseFactory.of(131.098, 32.3367, 270);
 
     public static Path loadingZoneStartToPark() {
-        return Paths.line(loadingZoneStart, parkPose).constant(parkPose);
+        return Paths.line(loadingZoneStart, audienceParkPose).constant(audienceParkPose);
     }
 
 //gardenStart-flowerintake-park
@@ -147,6 +147,7 @@ public static final Pose fsAudienceFlowerIntakeControlPoint = poseFactory.of(125
             return Paths.curve(gardenIntake, cp1gardenIntakeToAudienceFlowerIntake, cp2gardenIntakeToAudienceFlowerIntake, audienceFlowerIntakeMidpoint).linear(gardenIntake, audienceFlowerIntakeMidpoint);
         }
 
+
         public static Path AudienceFlowerIntakeMidpointToAudienceFlowerIntake() {
             return line(audienceFlowerIntakeMidpoint, audienceFlowerIntakePose).linear(audienceFlowerIntakeMidpoint, audienceFlowerIntakePose);
         }
@@ -166,11 +167,18 @@ public static final Pose fsAudienceFlowerIntakeControlPoint = poseFactory.of(125
             return Paths.line(audienceFlowerIntakeMidpoint, gaAudienceShootPose).constant(gaAudienceShootPose);
         }
 
-    private static final Pose point2 = poseFactory.of(125, 29, 178.9941);
+    private static final Pose audienceParkPose = poseFactory.of(121, 22.5, 270);
+    private static final Pose scoringParkPose = poseFactory.of(125, 48, 180);
+
     private static final Pose point2Control1 = poseFactory.of(80.9, 32.1973, 0);
-    public static Path Park() {
-        return Paths.curve(gaAudienceShootPose, point2Control1, point2).reverseTangent();
+    public static Path gaAudiencePark() {
+        return Paths.curve(gaAudienceShootPose, point2Control1, audienceParkPose).reverseTangent();
     }
+
+    public static Path gaScoringPark() {
+        return Paths.curve(gaAudienceShootPose, point2Control1, scoringParkPose).reverseTangent();
+    }
+
 
 //    public Path reverse(Path originalPath) {
 //
@@ -231,7 +239,7 @@ public static final Pose fsAudienceFlowerIntakeControlPoint = poseFactory.of(125
 //    }
 
 
-    public static void generateTrajectories(Follower follower , BBBAuto.StartChoice startChoice, BBBAuto.IntakeChoice intakeChoice) {
+    public static void generateTrajectories(Follower follower , BBBAuto.StartChoice startChoice, BBBAuto.ParkingChoice parkingChoice) {
 
         if (aColor == BBBGlobalVariables.AColor.RED) {
             poseFactory.mirrorY(70.75);
@@ -283,11 +291,11 @@ public static final Pose fsAudienceFlowerIntakeControlPoint = poseFactory.of(125
 //                                     .until(0.8, Interpolator.tangent)
 //                                     .until(1, Interpolator.linear(allianceFlowerIntakeToLoadingZoneShootSegment3Start, allianceFlowerIntakeToLoadingZoneShootSegment3End)));
 //
-
-
-
+//
+//
+//
 //      switch(startChoice) {
-//          case GARDEN:
+//          case GARDEN_SHORT:
 //              startPose = gardenStart;
 //              follower.setPose(startPose);
 //              follower.update();
@@ -297,8 +305,13 @@ public static final Pose fsAudienceFlowerIntakeControlPoint = poseFactory.of(125
 //              follower.setPose(startPose);
 //              follower.update();
 //              break;
-//          case ALLIANCE_FLOWER:
-//              startPose = allianceFlowerStart;
+//          case GARDEN_LONG:
+//              startPose = gardenStart;
+//              follower.setPose(startPose);
+//              follower.update();
+//              break;
+//          case LZ_SECOND_SCORING:
+//              startPose = gaAudienceShootPose;
 //              follower.setPose(startPose);
 //              follower.update();
 //              break;
@@ -310,7 +323,5 @@ public static final Pose fsAudienceFlowerIntakeControlPoint = poseFactory.of(125
 
 
 
-
-    }
-
+}
 }
