@@ -37,7 +37,7 @@ public class BBBAutoGenerator {
 
         if (startChoice == BBBAuto.StartChoice.LZ_SECOND_SCORING){
             seq.add(new ParallelCommandGroup(
-                    new WaitCommand(2000), // might be able to cut
+                    new WaitCommand(2000+10000), // might be able to cut
                     new InstantCommand(() -> bbbshooter.setShortTarget())
             ));
             seq.add(new TransferSequenceCommand(bbbtransfer, bbbintake));
@@ -83,7 +83,7 @@ public class BBBAutoGenerator {
                 ));
                 seq.add(new WaitCommand(2000));
                 seq.add(new InstantCommand(bbbwedge::up));
-                seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.gardenIntakeToPark()));
+                seq.add(new FollowPathCommand(follower, BBBAutoTrajectories.gardenIntakeToPark));
             };
 //                seq.add(new ParallelCommandGroup(
 //                        new WaitCommand(2000),

@@ -35,12 +35,10 @@ public class BBBAutoTrajectories {
     public static final Pose gardenParkPose = poseFactory.of(125, 41, 270);
     public static final Pose gardenParkControl2 = poseFactory.of(110, 98, 90);
 
-    public static Path gardenIntakeToPark() {
-        return Paths.curve(gardenIntake, path1Control1, scoringParkPose).linear(gardenIntake, scoringParkPose);
-    }
+    public static Path gardenIntakeToPark;
 //loadingZoneStartToPark
     public static final Pose loadingZoneStart = poseFactory.of(121, 10, 270);
-    public static final Pose parkPose = poseFactory.of(131.098, 32.3367, 270);
+    public static Pose parkPose;// = poseFactory.of(131.098, 32.3367, 270);
 
     public static Path loadingZoneStartToPark() {
         return Paths.line(loadingZoneStart, audienceParkPose).constant(audienceParkPose);
@@ -167,8 +165,8 @@ public static final Pose fsAudienceFlowerIntakeControlPoint = poseFactory.of(125
             return Paths.line(audienceFlowerIntakeMidpoint, gaAudienceShootPose).constant(gaAudienceShootPose);
         }
 
-    private static final Pose audienceParkPose = poseFactory.of(121, 22.5, 270);
-    private static final Pose scoringParkPose = poseFactory.of(125, 48, 180);
+    private static final Pose audienceParkPose = poseFactory.of(123, 22.5, 270);
+    private static final Pose scoringParkPose = poseFactory.of(123, 50, 180);
 
     private static final Pose point2Control1 = poseFactory.of(80.9, 32.1973, 0);
     public static Path gaAudiencePark() {
@@ -250,6 +248,17 @@ public static final Pose fsAudienceFlowerIntakeControlPoint = poseFactory.of(125
 
         Pose allianceFlowerIntakeToLoadingZoneShootControl1 = null;
         Pose allianceFlowerIntakeToLoadingZoneShootControl2 = null;
+switch (parkingChoice){
+    case AUDIENCE:
+        parkPose = audienceParkPose;
+        break;
+    case SCORING:
+        parkPose = scoringParkPose;
+        break;
+    case AUDIENCE_CORNER:
+}
+
+        gardenIntakeToPark= Paths.curve(gardenIntake, path1Control1, parkPose).linear(gardenIntake, scoringParkPose);
 
 //        switch (transitChoice) {
 //            case INSIDE:

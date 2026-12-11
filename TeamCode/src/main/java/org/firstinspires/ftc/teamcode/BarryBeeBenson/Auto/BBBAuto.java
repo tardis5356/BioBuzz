@@ -137,8 +137,12 @@ public class BBBAuto extends OpMode {
 
     private void printEASITelemetry() {
         telemetry.addData("AllianceColor", aColor);
-        telemetry.addData("TransitChoice", parkingChoice);
+        telemetry.addData("parkingChoice", parkingChoice);
         telemetry.addData("StartChoice", startChoice);
+        if (driver.getDeviceStatus() != GoBildaPinpointDriver.DeviceStatus.READY) {
+            telemetry.addData("PinpointState", String.valueOf(driver.getDeviceStatus()));
+            Log.w("PinpointState", String.valueOf(driver.getDeviceStatus()));
+        }
         telemetry.update();
     }
 
@@ -147,7 +151,11 @@ public class BBBAuto extends OpMode {
     public void start() {
 
         bbbshooter.on();
-
+        BBBAutoTrajectories.generateTrajectories(
+                follower,
+                startChoice,
+                parkingChoice
+        );
         // Get selected starting position
         startPose = getSelectedStartPose();
 
@@ -155,11 +163,7 @@ public class BBBAuto extends OpMode {
         follower.setPose(startPose);
 
         // Generate trajectories based on selections
-        BBBAutoTrajectories.generateTrajectories(
-                follower,
-                startChoice,
-                parkingChoice
-        );
+
 
         follower.update();
 
@@ -209,6 +213,7 @@ public class BBBAuto extends OpMode {
         telemetry.addData("y pose", follower.pose().x());
         telemetry.addData("heading", follower.pose().heading());
         if (driver.getDeviceStatus() != GoBildaPinpointDriver.DeviceStatus.READY) {
+            telemetry.addData("PinpointState", String.valueOf(driver.getDeviceStatus()));
             Log.w("PinpointState", String.valueOf(driver.getDeviceStatus()));
         }
         telemetry.update();

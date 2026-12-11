@@ -20,10 +20,10 @@ public class TransferSequenceCommand extends SequentialCommandGroup {
                         new InstantCommand(bbbIntake::motorIn)
                 ),
                 new InstantCommand(bbbtransfer::stop),
-                new WaitCommand(1500),
+                new WaitCommand(800),
                 new ParallelCommandGroup(
                         new InstantCommand(bbbtransfer::on),
-                        new WaitCommand(1200)//4000
+                        new WaitCommand(1800)//4000
                 ),
                 new InstantCommand(()-> bbbtransfer.autoWindmill = false),
                 new InstantCommand(bbbIntake::stop),
