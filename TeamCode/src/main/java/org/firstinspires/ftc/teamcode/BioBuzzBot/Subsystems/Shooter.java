@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode.BioBuzzBot.Subsystems;
 
 
+import static org.firstinspires.ftc.teamcode.BioBuzzBot.Subsystems.GlobalVariables.distanceFromTarget;
+
 import com.pedropathing.controllers.PIDController;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -14,12 +16,13 @@ import com.seattlesolvers.solverslib.controller.wpilibcontroller.SimpleMotorFeed
 
 import org.firstinspires.ftc.teamcode.Util.InterpolatingDoubleTreeMap;
 
+import java.util.Arrays;
+
 public class Shooter extends SubsystemBase {
     private final VoltageSensor voltageSensor;
 
     //declare and define controllers
-    PIDController velPIDController = new PIDController(BotPositions.Shooter.KP, BotPositions.Shooter.KI, BotPositions.Shooter.KD);
-    SimpleMotorFeedforward velFFController = new SimpleMotorFeedforward(BotPositions.Shooter.KS, 0);
+    PIDController velPIDController = new PIDController(BotPositions.SHOOTER_KP, BotPositions.SHOOTER_KI, BotPositions.SHOOTER_KD);
 
     public DcMotorEx mST, mSB;
     public Servo sH;
@@ -35,7 +38,6 @@ public class Shooter extends SubsystemBase {
 
     public boolean spinning;
 
-    double distanceFromTarget = 0;
 
     public boolean shooterLock;
     public static double hoodPos;
@@ -69,9 +71,10 @@ public class Shooter extends SubsystemBase {
 
 
         //Hood and wheel points/data
-//        HoodRegression.put(167.7, .18);
-//
-//        WheelRegression.put(167.7, 1425.);
+        HoodRegression.put(167.7, .8);
+
+        WheelRegression.put(167.7, 1200.0);
+
         spinning = true;
         shooterLock = false;
         bangBangActive = false;
@@ -80,29 +83,31 @@ public class Shooter extends SubsystemBase {
 
     @Override
     public void periodic() {
+        velPIDController.kD = BotPositions.SHOOTER_KD;
+        velPIDController.kP = BotPositions.SHOOTER_KP;
+        velPIDController.kI = BotPositions.SHOOTER_KI;
 
 //        setTargetDistance(GlobalVariables.distanceFromTarget);
 //
-//        setVel(WheelRegression.get(distanceFromTarget));
+        setVel(WheelRegression.get(distanceFromTarget));
 
 
 // === HOOD CONTROL ===
         if (targeting) {
-//            if (shooterLock) {
-//                hoodPos = BotPositions.Shooter.HOOD_PRESETS.get(shooterPreset) + hoodOffset;
-//            } else {
-//                hoodPos = HoodRegression.get(distanceFromTarget) + hoodOffset;
-//            }
+            if (shooterLock) {
+//Add Preset Later
+            } else {
+                hoodPos = HoodRegression.get(distanceFromTarget) + hoodOffset;
+            }
         } else {
             hoodPos = hoodOffset;
         }
         sH.setPosition(hoodPos);
 
-//// === FLYWHEEL CONTROL ===
+// === FLYWHEEL CONTROL ===
         if (spinning) {
-
             if (shooterLock) {
-                flywheelTarget = BotPositions.Shooter.FLYWHEEL_PRESETS.get(shooterPreset) + speedOffset;
+                //Add Preset Later
             } else {
                 flywheelTarget = targetFlyWheelSpeed + speedOffset;
             }
@@ -126,7 +131,7 @@ public class Shooter extends SubsystemBase {
     }
 
     public double calculatePIDFlyWheelPower(double tps) {
-        return (velPIDController.calculate(getFlyWheelSpeed(), tps) + velFFController.calculate(tps)) * 12.5 / voltageSensor.getVoltage();
+        return (velPIDController.calculate(getFlyWheelSpeed(), tps) + BotPositions.SHOOTER_KS * Math.signum(tps - getFlyWheelSpeed())) * 12.5 / voltageSensor.getVoltage();
     }
 
     public double calculateBangBangFlyWheelPower(double tps) {

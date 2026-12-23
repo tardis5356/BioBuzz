@@ -18,8 +18,8 @@ public class Intake extends SubsystemBase {
     private DcMotorEx mIF, mIB;
     private DcMotorEx[] intakeMotors;
 
-//    private DigitalChannel[] intakeBeamBreaks;
-    private DigitalChannel bbS;
+    public DigitalChannel[] intakeBeamBreaks;
+    public DigitalChannel bbS;
 
     private boolean[] latched;
     private long[] lastBroken;
@@ -27,7 +27,7 @@ public class Intake extends SubsystemBase {
     private boolean sLatched = false;
     private long sLastBroken = 0;
 
-    private static final long CLEAR_TIME_MS = 75;
+
 
     private final ElapsedTime bbOverflowTimer = new ElapsedTime();
 
@@ -41,23 +41,23 @@ public class Intake extends SubsystemBase {
 
         intakeMotors = new DcMotorEx[]{mIF, mIB};
 
-//        DigitalChannel bb1 = hardwareMap.get(DigitalChannel.class, "bb1");
-//        DigitalChannel bb2 = hardwareMap.get(DigitalChannel.class, "bb2");
-//        DigitalChannel bb3 = hardwareMap.get(DigitalChannel.class, "bb3");
-//        DigitalChannel bb4 = hardwareMap.get(DigitalChannel.class, "bb4");
-//        bbS = hardwareMap.get(DigitalChannel.class, "bbS");
+        DigitalChannel bb1 = hardwareMap.get(DigitalChannel.class, "bb1");
+        DigitalChannel bb2 = hardwareMap.get(DigitalChannel.class, "bb2");
+        DigitalChannel bb3 = hardwareMap.get(DigitalChannel.class, "bb3");
+        DigitalChannel bb4 = hardwareMap.get(DigitalChannel.class, "bb4");
+        bbS = hardwareMap.get(DigitalChannel.class, "bbS");
         intakeMode = IntakeMode.MANUAL;
         intake_State = Intake_State.STOP;
 
-//        intakeBeamBreaks = new DigitalChannel[]{bb1, bb2, bb3, bb4};
-//
-//        for (DigitalChannel bb : intakeBeamBreaks) {
-//            bb.setMode(DigitalChannel.Mode.INPUT);
-//        }
-//        bbS.setMode(DigitalChannel.Mode.INPUT);
-//
-//        latched = new boolean[intakeBeamBreaks.length];
-//        lastBroken = new long[intakeBeamBreaks.length];
+        intakeBeamBreaks = new DigitalChannel[]{bb1, bb2, bb3, bb4};
+
+        for (DigitalChannel bb : intakeBeamBreaks) {
+            bb.setMode(DigitalChannel.Mode.INPUT);
+        }
+        bbS.setMode(DigitalChannel.Mode.INPUT);
+
+        latched = new boolean[intakeBeamBreaks.length];
+        lastBroken = new long[intakeBeamBreaks.length];
 
         stop();
     }
@@ -66,49 +66,46 @@ public class Intake extends SubsystemBase {
     public void periodic() {
 
         // Count balls
-//        int bbBallCount = 0;
-//        for (int i = 0; i < intakeBeamBreaks.length; i++) {
-//            if (getIntakeBeamBreakState(i)) bbBallCount++;
-//        }
-//
-//        // Reset overflow timer when safe
-//        if (bbBallCount <= 2) {
-//            bbOverflowTimer.reset();
-//        }
-//
+        int bbBallCount = 0;
+        for (int i = 0; i < intakeBeamBreaks.length; i++) {
+            if (getIntakeBeamBreakState(i)) bbBallCount++;
+        }
+
+        // Reset overflow timer when safe
+        if (bbBallCount <= 2) {
+            bbOverflowTimer.reset();
+        }
+
 //        // Overflow triggers auto mode
-//        if (intakeMode == IntakeMode.MANUAL && bbOverflowTimer.seconds() > 0.2) {
-//            enableAuto();
-//            out();
-//        }
-//
-//        // AUTO MODE: continue outtaking until bbS clears
-//        if (intakeMode == IntakeMode.AUTO) {
-//            boolean sState = getShooterBeamBreakState();
-//
-//            if (!sState) {  // bbS is clear
-//                stop();
-//                disableAuto();
-//                in();
-//            }
-//        }
+        if ( getShooterBeamBreakState()){
+            if (intakeMode == IntakeMode.MANUAL && bbOverflowTimer.seconds() > BotPositions.INTAKE_OVERFLOW_TIME_SECOND) {
+                enableAuto();
+                out();
+            }
+
+            if (intakeMode == IntakeMode.AUTO && bbOverflowTimer.seconds() > BotPositions.INTAKE_OVERFLOW_TIME_SECOND + BotPositions.INTAKE_EJECT_TIME_SECOND) {
+                stop();
+                disableAuto();
+            }
+        }
+
     }
 
     // === Beam Break Latching ===
 
-//    private boolean getIntakeBeamBreakState(int index) {
-//        long now = System.currentTimeMillis();
-//        boolean broken = !intakeBeamBreaks[index].getState(); // false = broken
-//
-//        if (broken) {
-//            latched[index] = true;
-//            lastBroken[index] = now;
-//        } else if (latched[index] && now - lastBroken[index] > CLEAR_TIME_MS) {
-//            latched[index] = false;
-//        }
-//
-//        return latched[index];
-//    }
+    private boolean getIntakeBeamBreakState(int index) {
+        long now = System.currentTimeMillis();
+        boolean broken = !intakeBeamBreaks[index].getState(); // false = broken
+
+        if (broken) {
+            latched[index] = true;
+            lastBroken[index] = now;
+        } else if (latched[index] && now - lastBroken[index] > BotPositions.INTAKE_CLEAR_TIME_MS) {
+            latched[index] = false;
+        }
+
+        return latched[index];
+    }
 
     private boolean getShooterBeamBreakState() {
         long now = System.currentTimeMillis();
@@ -117,7 +114,7 @@ public class Intake extends SubsystemBase {
         if (broken) {
             sLatched = true;
             sLastBroken = now;
-        } else if (sLatched && now - sLastBroken > CLEAR_TIME_MS) {
+        } else if (sLatched && now - sLastBroken > BotPositions.INTAKE_CLEAR_TIME_MS) {
             sLatched = false;
         }
 
@@ -133,12 +130,12 @@ public class Intake extends SubsystemBase {
     }
 
     public void in() {
-        setIntakePower(BotPositions.Intake.INTAKE_POWER);
+        setIntakePower(BotPositions.INTAKE_INTAKE_POWER);
         intake_State = Intake_State.IN;
     }
 
     public void out() {
-        setIntakePower(BotPositions.Intake.OUTTAKE_POWER);
+        setIntakePower(BotPositions.INTAKE_OUTTAKE_POWER);
         intake_State = Intake_State.OUT;
     }
 

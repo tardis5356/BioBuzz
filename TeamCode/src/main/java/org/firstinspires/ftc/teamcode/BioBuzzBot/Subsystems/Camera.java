@@ -55,12 +55,12 @@ public class Camera extends SubsystemBase {
 
     // Robot-center-relative extrinsics (x right, y forward, z up, inches).
     // pitch -90 = looking horizontally forward; yaw 180 = looking backward.
-    private static final Position FRONT_POS = new Position(DistanceUnit.INCH, 0, BotPositions.Camera.Y_OFFSET, BotPositions.Camera.Z_OFFSET, 0);
+    private static final Position FRONT_POS = new Position(DistanceUnit.INCH, 0, BotPositions.CAMERA_Y_OFFSET, BotPositions.CAMERA_Z_OFFSET, 0);
 
     //TODO Camera Orientation and measuremnets
     private static final YawPitchRollAngles FRONT_ORI =
             new YawPitchRollAngles(AngleUnit.DEGREES, 0, -90 - 25, -90, 0);   // 25 deg up-tilt, tune
-    private static final Position BACK_POS = new Position(DistanceUnit.INCH, 0, -BotPositions.Camera.Y_OFFSET, BotPositions.Camera.Z_OFFSET, 0);
+    private static final Position BACK_POS = new Position(DistanceUnit.INCH, 0, -BotPositions.CAMERA_Y_OFFSET, BotPositions.CAMERA_Z_OFFSET, 0);
     private static final YawPitchRollAngles BACK_ORI =
             new YawPitchRollAngles(AngleUnit.DEGREES, 180, -90 - 25, -90, 0);
 
@@ -136,7 +136,7 @@ public class Camera extends SubsystemBase {
         c.portal = new VisionPortal.Builder()
                 .setCamera(name)
                 .setCameraResolution(new android.util.Size(
-                        BotPositions.Camera.RES_WIDTH, BotPositions.Camera.RES_HEIGHT))
+                        BotPositions.CAMERA_RES_WIDTH, BotPositions.CAMERA_RES_HEIGHT))
                 .setStreamFormat(VisionPortal.StreamFormat.MJPEG)
                 .setLiveViewContainerId(viewId)
                 .addProcessors(c.tags, c.balls)
@@ -292,8 +292,8 @@ public class Camera extends SubsystemBase {
         }
 
         public double getDistanceInches() {
-            return (BotPositions.Camera.BALL_DIAMETER_INCHES *
-                    BotPositions.Camera.FOCAL_LENGTH_PIXELS) / (2.0 * radius);
+            return (BotPositions.CAMERA_BALL_DIAMETER_INCHES *
+                    BotPositions.CAMERA_FOCAL_LENGTH_PIXELS) / (2.0 * radius);
         }
     }
 
@@ -308,7 +308,7 @@ public class Camera extends SubsystemBase {
                 for (int i = 0; i < tracks.size(); i++) {
                     TrackedBall t = tracks.get(i);
                     double dist = Math.hypot(t.x - det.x, t.y - det.y);
-                    if (dist < bestDist && dist < BotPositions.Camera.MAX_ASSOCIATION_DIST) {
+                    if (dist < bestDist && dist < BotPositions.CAMERA_MAX_ASSOCIATION_DIST) {
                         bestDist = dist;
                         bestIndex = i;
                     }
@@ -326,7 +326,7 @@ public class Camera extends SubsystemBase {
             }
             for (int i = 0; i < updated.length; i++)
                 if (!updated[i]) tracks.get(i).framesSinceSeen++;
-            tracks.removeIf(t -> t.framesSinceSeen > BotPositions.Camera.MAX_MISSED_FRAMES);
+            tracks.removeIf(t -> t.framesSinceSeen > BotPositions.CAMERA_MAX_MISSED_FRAMES);
         }
     }
 
@@ -346,7 +346,7 @@ public class Camera extends SubsystemBase {
         public void init(int width, int height, CameraCalibration calibration) {
             roi = new Rect(0, height / 2, width, height / 2);
             kernel = Imgproc.getStructuringElement(Imgproc.MORPH_RECT,
-                    BotPositions.Camera.MORPH_KERNEL_SIZE);
+                    BotPositions.CAMERA_MORPH_KERNEL_SIZE);
         }
 
         @Override
@@ -354,17 +354,17 @@ public class Camera extends SubsystemBase {
             Mat cropped = frame.submat(roi);
 
             Imgproc.cvtColor(cropped, hsv, Imgproc.COLOR_RGB2HSV);
-            Core.inRange(hsv, BotPositions.Camera.HSV_LOWER_YELLOW,
-                    BotPositions.Camera.HSV_UPPER_YELLOW, mask);
+            Core.inRange(hsv, BotPositions.CAMERA_HSV_LOWER_YELLOW,
+                    BotPositions.CAMERA_HSV_UPPER_YELLOW, mask);
             Imgproc.morphologyEx(mask, mask, Imgproc.MORPH_OPEN, kernel);
             Imgproc.morphologyEx(mask, mask, Imgproc.MORPH_CLOSE, kernel);
 
             Imgproc.cvtColor(cropped, gray, Imgproc.COLOR_RGBA2GRAY);
             Imgproc.blur(gray, gray, new Size(5, 5));
             Imgproc.HoughCircles(gray, circles, Imgproc.HOUGH_GRADIENT,
-                    BotPositions.Camera.HOUGH_DP, BotPositions.Camera.HOUGH_MIN_DIST,
-                    BotPositions.Camera.HOUGH_PARAM1, BotPositions.Camera.HOUGH_PARAM2,
-                    BotPositions.Camera.HOUGH_MIN_RADIUS, BotPositions.Camera.HOUGH_MAX_RADIUS);
+                    BotPositions.CAMERA_HOUGH_DP, BotPositions.CAMERA_HOUGH_MIN_DIST,
+                    BotPositions.CAMERA_HOUGH_PARAM1, BotPositions.CAMERA_HOUGH_PARAM2,
+                    BotPositions.CAMERA_HOUGH_MIN_RADIUS, BotPositions.CAMERA_HOUGH_MAX_RADIUS);
 
             List<DetectedBall> detections = new ArrayList<>();
             for (int i = 0; i < circles.cols(); i++) {
@@ -401,21 +401,21 @@ public class Camera extends SubsystemBase {
             TrackedBall ball,
             boolean usingFrontCamera
     ) {
-        double FOV = BotPositions.Camera.FOV_HORIZONTAL_RAD;
+        double FOV = BotPositions.CAMERA_FOV_HORIZONTAL_RAD;
 
-        double xNorm = (ball.x - BotPositions.Camera.RES_WIDTH / 2.0)
-                / (BotPositions.Camera.RES_WIDTH / 2.0);
+        double xNorm = (ball.x - BotPositions.CAMERA_RES_WIDTH / 2.0)
+                / (BotPositions.CAMERA_RES_WIDTH / 2.0);
 
         double theta = xNorm * (FOV / 2.0);
 
         double d = ball.getDistanceInches();
-        double horizontalDistance = d * Math.cos(BotPositions.Camera.PITCH_RADIAN);
+        double horizontalDistance = d * Math.cos(BotPositions.CAMERA_PITCH_RADIAN);
 
         double xr = horizontalDistance * Math.sin(theta);
         double yr = horizontalDistance * Math.cos(theta);
 
-        yr += usingFrontCamera ? BotPositions.Camera.Y_OFFSET : -BotPositions.Camera.Y_OFFSET;
-        xr += BotPositions.Camera.X_OFFSET;
+        yr += usingFrontCamera ? BotPositions.CAMERA_Y_OFFSET : -BotPositions.CAMERA_Y_OFFSET;
+        xr += BotPositions.CAMERA_X_OFFSET;
 
         Pose pose = follower.pose();
         double robotX = pose.x();

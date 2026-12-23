@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.BioBuzzBot.TeleOp;
 
 import static org.firstinspires.ftc.teamcode.BioBuzzBot.Auto.AutoTrajectories.savedPose;
-import static org.firstinspires.ftc.teamcode.BioBuzzBot.Subsystems.BotPositions.Turret.TOTAL_SERVO_ROTATION_DEGREES;
+import static org.firstinspires.ftc.teamcode.BioBuzzBot.Subsystems.BotPositions.TURRET_TOTAL_SERVO_ROTATION_DEGREES;
 import static org.firstinspires.ftc.teamcode.BioBuzzBot.Subsystems.GlobalVariables.inAuto;
 
 import com.pedropathing.follower.Follower;
@@ -92,7 +92,7 @@ turret.setTargetPosition(.5);
 
         //BioBuzzTeleOp.driveRun(gamepad1, follower, CURRENT_SPEED_MULTIPLIER);
         follower.update();
-        turret.updateTurretTracking(follower, telemetry);
+        turret.updateTurretTracking(follower, telemetry, true);
 
         savedPose = null;
 

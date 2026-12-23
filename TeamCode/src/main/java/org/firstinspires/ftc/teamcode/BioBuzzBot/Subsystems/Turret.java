@@ -16,7 +16,7 @@ import java.util.Map;
 public class Turret extends SubsystemBase {
 
     public static Servo sT1, sT2;
-    private final Servo[] turretServos = {sT1};//, sT2};
+    private final Servo[] turretServos;
     private static AnalogInput saT1;
 
     public static int manualOffsetDegrees = 0;
@@ -33,10 +33,14 @@ public class Turret extends SubsystemBase {
     public Turret(HardwareMap hardwareMap) {
         manualOffsetDegrees = 0;
 
+
         sT1 = hardwareMap.get(Servo.class, "sT1");
-        //sT2 = hardwareMap.get(Servo.class, "sT2");
+        sT2 = hardwareMap.get(Servo.class, "sT2");
+
+        turretServos = new Servo[]{sT1, sT2};
 
         saT1 = hardwareMap.get(AnalogInput.class, "saT1");
+        enableTurretTracking();
 
 
     }
@@ -57,7 +61,7 @@ public class Turret extends SubsystemBase {
     }
 
     public static double getTargetRAD() {
-        return targetPosition * BotPositions.Turret.RADIANS_PER_SERVO_POSITION;
+        return targetPosition * BotPositions.TURRET_RADIANS_PER_SERVO_POSITION;
     }
 
     public static double getTargetDEG() {
@@ -74,9 +78,9 @@ public class Turret extends SubsystemBase {
     }
 
     public void setTurretServoPosition(double position) {
-//        for (Servo s : turretServos) {
-            sT1.setPosition(position);
-//        }
+        for (Servo s : turretServos) {
+            s.setPosition(position);
+        }
     }
 
     public void disableTurretTracking() {
@@ -88,7 +92,7 @@ public class Turret extends SubsystemBase {
     }
 
     public static double getTurretThetaRAD() {
-        return (getCurrentPosition() * BotPositions.Turret.RADIANS_PER_SERVO_POSITION);
+        return (getCurrentPosition() * BotPositions.TURRET_RADIANS_PER_SERVO_POSITION);
     }
 
     public static double getTurretThetaDEG() {
@@ -99,16 +103,16 @@ public class Turret extends SubsystemBase {
     public static GlobalVariables.TargetHive targetHive;
 
     private static final Map<GlobalVariables.TargetHive, Pose> HIVE_POSES = Map.of(
-            GlobalVariables.TargetHive.BLUE_AUDIENCE, BotPositions.Hive.BLUE_AUDIENCE,
-            GlobalVariables.TargetHive.BLUE_SCORING, BotPositions.Hive.BLUE_SCORING,
-            GlobalVariables.TargetHive.RED_SCORING, BotPositions.Hive.RED_SCORING,
-            GlobalVariables.TargetHive.RED_AUDIENCE, BotPositions.Hive.RED_AUDIENCE
+            GlobalVariables.TargetHive.BLUE_AUDIENCE, BotPositions.HIVE_BLUE_AUDIENCE,
+            GlobalVariables.TargetHive.BLUE_SCORING, BotPositions.HIVE_BLUE_SCORING,
+            GlobalVariables.TargetHive.RED_SCORING, BotPositions.HIVE_RED_SCORING,
+            GlobalVariables.TargetHive.RED_AUDIENCE, BotPositions.HIVE_RED_AUDIENCE
     );
 
 
     Pose hivePose;
 
-    public void updateTurretTracking(Follower follower, Telemetry telemetry) {
+    public void updateTurretTracking(Follower follower, Telemetry telemetry, boolean doWeWantTelemetry) {
 
          scoring = follower.pose().y() > 70.75;
 
@@ -128,27 +132,28 @@ public class Turret extends SubsystemBase {
 
         // === COMPUTE TURRET WORLD POSITION ===
         double turretFieldX =
-                robotX + Math.cos(robotHeadingRad) * BotPositions.Turret.OFFSET_X
-                        - Math.sin(robotHeadingRad) * BotPositions.Turret.OFFSET_Y;
+                robotX + Math.cos(robotHeadingRad) * BotPositions.TURRET_OFFSET_X
+                        - Math.sin(robotHeadingRad) * BotPositions.TURRET_OFFSET_Y;
 
         double turretFieldY =
-                robotY + Math.sin(robotHeadingRad) * BotPositions.Turret.OFFSET_X
-                        + Math.cos(robotHeadingRad) * BotPositions.Turret.OFFSET_Y;
+                robotY + Math.sin(robotHeadingRad) * BotPositions.TURRET_OFFSET_X
+                        + Math.cos(robotHeadingRad) * BotPositions.TURRET_OFFSET_Y;
 
         // === DESIRED FIELD ANGLE TO TARGET ===
         double desiredFieldTurretAngleRAD =
-                Math.atan2(goalY - turretFieldY, goalX - turretFieldX) + Math.PI;
+               Math.PI -  Math.atan2(goalY - turretFieldY, goalX - turretFieldX);
 
         // === CONVERT FIELD ANGLE → ROBOT-RELATIVE TURRET ANGLE ===
-        double desiredTurretOnBotAngleRAD = (desiredFieldTurretAngleRAD - robotHeadingRad + Math.toRadians(manualOffsetDegrees)) % (2 * Math.PI);
+        //0.02 is the difference between the real servo position, and the commanded one
+        double desiredTurretOnBotAngleRAD = (desiredFieldTurretAngleRAD + robotHeadingRad + Math.toRadians(manualOffsetDegrees) - 0.02 * BotPositions.TURRET_RADIANS_PER_SERVO_POSITION) % (2 * Math.PI);
 
         // === LIMIT TO MAX TURRET ANGLE (avoid cable wrap) ===
-        if (desiredTurretOnBotAngleRAD > Math.toRadians(BotPositions.Turret.MAX_ROTATION_DEG)) {
+        if (desiredTurretOnBotAngleRAD > Math.toRadians(BotPositions.TURRET_MAX_ROTATION_DEG)) {
             desiredTurretOnBotAngleRAD -= 2 * Math.PI;
         }
 
         // === CONVERT TO TICKS ===
-        desiredTicks = (desiredTurretOnBotAngleRAD / BotPositions.Turret.RADIANS_PER_SERVO_POSITION) +.5;//+.5 to account for the 0 position being straight
+        desiredTicks = (desiredTurretOnBotAngleRAD / BotPositions.TURRET_RADIANS_PER_SERVO_POSITION) +.5;//+.5 to account for the 0 position being straight
 
 
         if (!TurretTrackingDisabled) {
@@ -163,6 +168,8 @@ public class Turret extends SubsystemBase {
                 Math.hypot(goalY - turretFieldY, goalX - turretFieldX);
 
         // === TELEMETRY ===
+        if (!doWeWantTelemetry) return;
+
         telemetry.addData("targetHive", targetHive);
         telemetry.addData("Desired Turret On Field Theta:", Math.toDegrees(desiredFieldTurretAngleRAD));
         telemetry.addData("Desired Turret On Bot Theta:", Math.toDegrees(desiredTurretOnBotAngleRAD));

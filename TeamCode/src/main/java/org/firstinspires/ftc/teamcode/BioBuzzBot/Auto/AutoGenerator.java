@@ -31,24 +31,24 @@ public class AutoGenerator {
 //        seq.add(new LaunchSequenceCommand(intake, transfer));
 //        seq.add(new InstantCommand(intake::in));
         if (startChoice == BioBuzzAuto.StartChoice.GARDEN) {
-            new FollowPathCommand(follower, AutoTrajectories.gardenStartToGardenIntake());
+            seq.add(new FollowPathCommand(follower, AutoTrajectories.gardenStartToGardenIntake()));
         } else if (startChoice == BioBuzzAuto.StartChoice.ALLIANCE_FLOWER) {
 //            seq.add(new InstantCommand(wedge::deploy));
-            new FollowPathCommand(follower, AutoTrajectories.allianceFlowerStartToAllianceFlowerIntake());
+            seq.add(new FollowPathCommand(follower, AutoTrajectories.allianceFlowerStartToAllianceFlowerIntake()));
         }
 //        seq.add(new InstantCommand(intake::stop));
         if (startChoice == BioBuzzAuto.StartChoice.GARDEN) {
-            new FollowPathCommand(follower, AutoTrajectories.gardenIntakeToLoadingZoneShoot);
+            seq.add(new FollowPathCommand(follower, AutoTrajectories.gardenIntakeToLoadingZoneShoot));
         } else if (startChoice == BioBuzzAuto.StartChoice.ALLIANCE_FLOWER) {
 //            seq.add(new InstantCommand(wedge::retract));
-            new FollowPathCommand(follower, AutoTrajectories.allianceFlowerIntakeToLoadingZoneShoot);
+            seq.add(new FollowPathCommand(follower, AutoTrajectories.allianceFlowerIntakeToLoadingZoneShoot));
         }
 //        seq.add(new LaunchSequenceCommand(intake, transfer));
 //        seq.add(new InstantCommand(wedge::deploy));
 //        seq.add(new InstantCommand(intake::in));
-        new FollowPathCommand(follower, AutoTrajectories.loadingZoneShootToLoadingZoneFlowerIntake());
+        seq.add(new FollowPathCommand(follower, AutoTrajectories.loadingZoneShootToLoadingZoneFlowerIntake()));
 //        seq.add(new LaunchSequenceCommand(intake, transfer));
-        new FollowPathCommand(follower, AutoTrajectories.loadingFlowerIntakeToParkPosition());
+        seq.add(new FollowPathCommand(follower, AutoTrajectories.loadingFlowerIntakeToParkPosition()));
 //        seq.add(new InstantCommand(wedge::retract));
 
 

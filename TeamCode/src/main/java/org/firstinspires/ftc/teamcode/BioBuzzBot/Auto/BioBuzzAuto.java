@@ -28,27 +28,9 @@ public class BioBuzzAuto extends OpMode {
     private GlobalVariables.AColor aColor;
 
     public enum StartChoice {
-        GARDEN(0),
-        LOADING_ZONE_PARK(1),
-        ALLIANCE_FLOWER(2);
-
-        private static final StartChoice[] VALUES = values();
-        private final int start;
-
-        StartChoice(int start) {
-            this.start = start;
-        }
-
-        public int getChoice() {
-            return start;
-        }
-
-        public static StartChoice fromStartChoice(int start) {
-            if (start >= 0 && start < VALUES.length) {
-                return VALUES[start];
-            }
-            return GARDEN; // Default fallback
-        }
+        GARDEN,
+        LOADING_ZONE_PARK,
+        ALLIANCE_FLOWER;
     }
 
     public enum TransitChoice{
@@ -73,7 +55,7 @@ public class BioBuzzAuto extends OpMode {
 //        shooter = new Shooter(hardwareMap);
 //        transfer = new Transfer(hardwareMap);
 //   //     camera = new Camera(hardwareMap);
-//        ramp = new Ramp(hardwareMap);
+//        wedge = new Wedge(hardwareMap);
 
     }
 
@@ -81,6 +63,13 @@ public class BioBuzzAuto extends OpMode {
     public void init_loop() {
 
         handleInput();
+
+        if (startChoice !=null){
+            AutoTrajectories.generateTrajectories(follower, startChoice, transitChoice);
+            follower.setPose(startPose);
+            follower.update();
+            // turret.updateTurretTracking(follower, telemetry);
+        }
         printEASITelemetry();
 
     }
@@ -99,24 +88,28 @@ public class BioBuzzAuto extends OpMode {
         if (gamepad1.dpad_up)    transitChoice = TransitChoice.INSIDE;
         if (gamepad1.dpad_right) transitChoice = TransitChoice.OUTSIDE_TRAVEL;
         if (gamepad1.dpad_down)  transitChoice = TransitChoice.OUTSIDE_PARK;
+
+
+
     }
 
 
 
     private void printEASITelemetry() {
+
+
         telemetry.addData("AllianceColor", aColor);
         telemetry.addData("TransitChoice", transitChoice);
         telemetry.addData("StartChoice", startChoice);
+        telemetry.addLine();
+        telemetry.addData("Current Pose", follower.pose());
         telemetry.update();
     }
 
     @Override
     public void start() {
 
-        AutoTrajectories.generateTrajectories(follower, startChoice, transitChoice);
-        startPose = AutoTrajectories.loadingZoneStart;
-        follower.setPose(startPose);
-        follower.update();
+
         SequentialCommandGroup auto = AutoGenerator.buildAuto(
                 follower,
 //                intake,

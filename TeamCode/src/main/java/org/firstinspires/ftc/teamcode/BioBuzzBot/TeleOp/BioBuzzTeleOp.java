@@ -52,10 +52,11 @@ public class BioBuzzTeleOp extends CommandOpMode {
         CommandScheduler.getInstance().reset();
 
         intake = new Intake(hardwareMap);
-//        shooter = new Shooter(hardwareMap);
-//        gate = new Gate(hardwareMap);
-//        turret = new Turret(hardwareMap);
-//        wedge = new Wedge(hardwareMap);
+        shooter = new Shooter(hardwareMap);
+        gate = new Gate(hardwareMap);
+        turret = new Turret(hardwareMap);
+        wedge = new Wedge(hardwareMap);
+
         mFL = hardwareMap.get(DcMotorEx.class, "mFL");
         mFR = hardwareMap.get(DcMotorEx.class, "mFR");
         mBL = hardwareMap.get(DcMotorEx.class, "mBL");
@@ -73,63 +74,59 @@ public class BioBuzzTeleOp extends CommandOpMode {
         driver1 = new GamepadEx(gamepad1);
         driver2 = new GamepadEx(gamepad2);
 
-
-//        follower = Constants.create(hardwareMap);
-//        if (savedPose != null) {
-//            follower.setPose(savedPose);
-//            follower.update();
-//        } else {
-//            follower.setPose(new Pose(70.75, 70.75, 270));
-//            follower.update();
-//        }
+        follower = Constants.create(hardwareMap);
+        if (savedPose != null) {
+            follower.setPose(savedPose);
+            follower.update();
+        } else {
+            follower.setPose(new Pose(70.75, 70.75, Math.toRadians(270)));
+            follower.update();
+        }
         //INTAKE
         Trigger manualIntakeMode = new Trigger(() -> Intake.intakeMode == Intake.IntakeMode.MANUAL);
 
-        new Trigger(() -> driver1.getButton(GamepadKeys.Button.CROSS))
+        new Trigger(() -> driver1.getButton(GamepadKeys.Button.TRIANGLE))
                 .and(manualIntakeMode)
                 .whenActive(new IntakeToggleCommand(intake, Intake.Intake_State.IN));
 
-        new Trigger(() -> driver1.getButton(GamepadKeys.Button.CIRCLE))
+        new Trigger(() -> driver1.getButton(GamepadKeys.Button.CROSS))
                 .and(manualIntakeMode)
                 .whenActive(new IntakeToggleCommand(intake, Intake.Intake_State.OUT));
 
-
         //SHOOTER
-//        new Trigger(() -> (driver1.getButton(GamepadKeys.Button.SQUARE)))
-//                .whenActive(new LaunchSequenceCommand(intake, gate));
+        new Trigger(() -> (driver1.getButton(GamepadKeys.Button.SQUARE)))
+                .whenActive(new LaunchSequenceCommand(intake, gate));
 
-//        new Trigger(() -> driver2.getRightY() > .1)
-//                .whileActiveOnce(new InstantCommand(() -> shooter.speedOffset -= 25));
-//
-//        new Trigger(() -> driver2.getRightY() < -.1)
-//                .whileActiveOnce(new InstantCommand(() -> shooter.speedOffset += 25));
-//
-//        new Trigger(() -> driver2.getButton(GamepadKeys.Button.DPAD_UP))
-//                .whenInactive(() -> shooter.hoodOffset += .02);
-//
-//        new Trigger(() -> driver2.getButton(GamepadKeys.Button.DPAD_DOWN))
-//                .whenInactive(() -> shooter.hoodOffset -= .02);
+        new Trigger(() -> driver2.getRightY() > .1)
+                .whileActiveOnce(new InstantCommand(() -> shooter.speedOffset -= 25));
+
+        new Trigger(() -> driver2.getRightY() < -.1)
+                .whileActiveOnce(new InstantCommand(() -> shooter.speedOffset += 25));
+
+        new Trigger(() -> driver2.getButton(GamepadKeys.Button.DPAD_UP))
+                .whenInactive(() -> shooter.hoodOffset += .02);
+
+        new Trigger(() -> driver2.getButton(GamepadKeys.Button.DPAD_DOWN))
+                .whenInactive(() -> shooter.hoodOffset -= .02);
 //
 //        //Camera
 //
 //        //Ramp
-//        new Trigger(() -> driver1.getButton(GamepadKeys.Button.DPAD_UP))
-//                .toggleWhenActive(new InstantCommand(wedge::deploy), new InstantCommand(wedge::retract));
-
-
+        new Trigger(() -> driver1.getButton(GamepadKeys.Button.DPAD_UP))
+                .toggleWhenActive(new InstantCommand(wedge::deploy), new InstantCommand(wedge::retract));
 
         //Turret
-//        new Trigger(() -> driver2.getButton(GamepadKeys.Button.BACK))
-//                .toggleWhenActive(
-//                        new InstantCommand(turret::disableTurretTracking),
-//                        new InstantCommand(turret::enableTurretTracking)
-//                );
-//
-//        new Trigger(() -> driver2.getButton(GamepadKeys.Button.RIGHT_BUMPER))
-//                .whenInactive(() -> Turret.manualOffsetDegrees -= 2);
-//
-//        new Trigger(() -> driver2.getButton(GamepadKeys.Button.LEFT_BUMPER))
-//                .whenInactive(() -> Turret.manualOffsetDegrees += 2);
+        new Trigger(() -> driver2.getButton(GamepadKeys.Button.BACK))
+                .toggleWhenActive(
+                        new InstantCommand(turret::disableTurretTracking),
+                        new InstantCommand(turret::enableTurretTracking)
+                );
+
+        new Trigger(() -> driver2.getButton(GamepadKeys.Button.RIGHT_BUMPER))
+                .whenInactive(() -> Turret.manualOffsetDegrees -= 2);
+
+        new Trigger(() -> driver2.getButton(GamepadKeys.Button.LEFT_BUMPER))
+                .whenInactive(() -> Turret.manualOffsetDegrees += 2);
         //Drive
         new Trigger(() -> driver1.getButton(GamepadKeys.Button.RIGHT_STICK_BUTTON))
                 .toggleWhenActive(
@@ -137,12 +134,11 @@ public class BioBuzzTeleOp extends CommandOpMode {
                         () -> CURRENT_SPEED_MULTIPLIER = FAST_SPEED_MULTIPLIER
                 );
         //Misc.
-//        new Trigger(() -> gamepad2.ps)
-//                .toggleWhenActive(
-//                        new InstantCommand(() -> aColor = GlobalVariables.AColor.RED),
-//                        new InstantCommand(() -> aColor = GlobalVariables.AColor.BLUE)
-//                );
-
+        new Trigger(() -> gamepad2.ps)
+                .toggleWhenActive(
+                        new InstantCommand(() -> aColor = GlobalVariables.AColor.RED),
+                        new InstantCommand(() -> aColor = GlobalVariables.AColor.BLUE)
+                );
 
         telemetry.clearAll();
         telemetry.addLine("Ready To Go");
@@ -153,19 +149,18 @@ public class BioBuzzTeleOp extends CommandOpMode {
     public void run() {
         super.run();
         driveRun(gamepad1, CURRENT_SPEED_MULTIPLIER, mFL, mFR, mBL, mBR);
-//        follower.update();
-//        turret.updateTurretTracking(follower, telemetry);
+        follower.update();
+        turret.updateTurretTracking(follower, telemetry, false);
 
-//        savedPose = null;
+        savedPose = null;
         telemetry.update();
     }
 
 
     public static void driveRun(Gamepad gamepad1, double CURRENT_SPEED_MULTIPLIER, DcMotorEx mFL, DcMotorEx mFR, DcMotorEx mBL, DcMotorEx mBR) {
         double Rotation = -cubicScaling(gamepad1.left_trigger - gamepad1.right_trigger) * 0.75 * CURRENT_SPEED_MULTIPLIER;
-        double FB = cubicScaling(gamepad1.left_stick_y) * CURRENT_SPEED_MULTIPLIER;
+        double FB = -cubicScaling(gamepad1.left_stick_y) * CURRENT_SPEED_MULTIPLIER;
         double LR = cubicScaling(gamepad1.left_stick_x) * 1.2 * CURRENT_SPEED_MULTIPLIER;
-
 
         double mFLPower = FB + LR + Rotation;
         double mFRPower = FB - LR - Rotation;

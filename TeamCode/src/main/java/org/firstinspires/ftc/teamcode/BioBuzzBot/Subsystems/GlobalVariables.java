@@ -6,7 +6,7 @@ public class GlobalVariables {
         BLUE
     }
 
-    public static double distanceFromTarget;
+    public static double distanceFromTarget = 0;
     public static boolean inAuto;
 
     public enum TargetHive {

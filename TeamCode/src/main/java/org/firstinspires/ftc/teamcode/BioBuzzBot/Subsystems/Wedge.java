@@ -6,7 +6,7 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 public class Wedge extends SubsystemBase {
 
-    Servo sW;
+    public Servo sW;
 
     public Wedge(HardwareMap hardwareMap) {
         sW = hardwareMap.get(Servo.class, "sW");
@@ -20,12 +20,12 @@ public class Wedge extends SubsystemBase {
     }
 
     public void deploy() {
-        sW.setPosition(BotPositions.Ramp.DEPLOY);
+        sW.setPosition(BotPositions.RAMP_DEPLOY);
     }
 
 
     public void retract() {
-        sW.setPosition(BotPositions.Ramp.RETRACT);
+        sW.setPosition(BotPositions.RAMP_RETRACT);
     }
 
 }

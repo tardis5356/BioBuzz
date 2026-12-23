@@ -21,6 +21,13 @@ import java.util.List;
 public class AutoTrajectories {
 
 
+    // Melli Dimensions
+    //17.727 in -- Intake To Intake
+    //15.249 in -- Wedge To Wedge
+    //13.587 in -- Side To Side
+    //13.5 in -- Flower intake to Center of Drivetrain
+
+
     public static Pose startPose;
     public static Pose savedPose;
     public static GlobalVariables.AColor aColor;
@@ -29,15 +36,15 @@ public class AutoTrajectories {
 
 
     public static final Pose loadingZoneStart = poseFactory.of(128.1, 8.82, 90);
-    public static final Pose Park = poseFactory.of(133.2186, 38.0214, 90);
+    public static final Pose park = poseFactory.of(128.1, 20, 90);
 
     public static Path loadingZoneStartToPark() {
-        return line(loadingZoneStart, Park).constant(Park);
+        return line(loadingZoneStart, park).constant(park);
     }
 
-    private static final Pose gardenStart = poseFactory.of(133.375, 125.11, 90);
+    private static final Pose gardenStart = poseFactory.of(134.71, 125.12, -90);
 
-    private static final Pose gardenIntake = poseFactory.of(133.375, 132.69, 90);
+    private static final Pose gardenIntake = poseFactory.of(134.71, 132.64, -90);
 
     public static Path gardenStartToGardenIntake() {
         return line(gardenStart, gardenIntake).constant(gardenIntake);
@@ -75,10 +82,10 @@ public class AutoTrajectories {
         return line(allianceFlowerStart, allianceFlowerIntake).linear(allianceFlowerStart, allianceFlowerIntake);
     }
 
-    private static final Pose parkPosition = poseFactory.of(127.6443, 25.2714, -158.7596);
+//    private static final Pose parkPosition = poseFactory.of(127.6443, 25.2714, -180);
     private static final Pose loadingZoneFlowerIntakeToParkPositionSegment1Heading = poseFactory.of(127.6443, 25.2714, 270);
 
-    private static final Pose loadingZoneFlowerIntake = poseFactory.of(93.5, 12, -90);
+    private static final Pose loadingZoneFlowerIntake = poseFactory.of(93.5, 15, -90);
 
     public static Path loadingZoneShootToLoadingZoneFlowerIntake() {
         return line(loadingZoneShoot, loadingZoneFlowerIntake).tangent();
@@ -86,7 +93,7 @@ public class AutoTrajectories {
 
 
     public static Path loadingFlowerIntakeToParkPosition() {
-        return line(loadingZoneFlowerIntake, parkPosition).heading(Interpolator.piecewise().until(0.2401, Interpolator.constant(loadingZoneFlowerIntakeToParkPositionSegment1Heading)).until(1, Interpolator.tangent.reverse()));
+        return line(loadingZoneFlowerIntake, park).reverseTangent();
     }
 
 

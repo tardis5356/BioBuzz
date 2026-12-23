@@ -6,12 +6,12 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 public class Gate extends SubsystemBase {
 
-    private Servo sG;
+    public Servo sG;
     public boolean gate_Open = false;
 
     public Gate(HardwareMap hardwareMap) {
         sG = hardwareMap.get(Servo.class, "sG");
-        closeGate();
+        close();
     }
 
     @Override
@@ -19,13 +19,13 @@ public class Gate extends SubsystemBase {
 
     }
 
-    public void openGate() {
-        sG.setPosition(BotPositions.Transfer.OPEN);
+    public void open() {
+        sG.setPosition(BotPositions.TRANSFER_OPEN);
         gate_Open = true;
     }
 
-    public void closeGate() {
-        sG.setPosition(BotPositions.Transfer.CLOSE);
+    public void close() {
+        sG.setPosition(BotPositions.TRANSFER_CLOSE);
         gate_Open = false;
     }
 }
