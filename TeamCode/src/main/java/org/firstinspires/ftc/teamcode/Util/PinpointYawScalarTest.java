@@ -1,6 +1,6 @@
-package org.firstinspires.ftc.teamcode.BioBuzzBot.TeleOp;
+package org.firstinspires.ftc.teamcode.Util;
 
-import static org.firstinspires.ftc.teamcode.BioBuzzBot.Auto.AutoTrajectories.savedPose;
+import static android.os.SystemClock.sleep;
 
 import com.pedropathing.follower.Follower;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
@@ -8,14 +8,10 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.seattlesolvers.solverslib.command.CommandOpMode;
-import com.seattlesolvers.solverslib.command.CommandScheduler;
-import com.seattlesolvers.solverslib.command.button.Trigger;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
-import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
 import org.firstinspires.ftc.teamcode.BioBuzzBot.Auto.pedroPathing.Constants;
 
@@ -29,11 +25,14 @@ public class PinpointYawScalarTest extends OpMode {
 
     double angleErrorPerTurn;
     double newYawScalar;
+     ElapsedTime timer = new ElapsedTime();
 
     GoBildaPinpointDriver pinpoint;
 
     int n_Turns = 10;
-    double targetHeading = n_Turns*360;
+    Double targetHeading;
+
+
 
     boolean driveDisabled = true, finalHeadingRead = false;
 
@@ -55,16 +54,20 @@ public class PinpointYawScalarTest extends OpMode {
 //        mBL.setDirection(DcMotorSimple.Direction.REVERSE);
 //        mFL.setDirection(DcMotorSimple.Direction.REVERSE);
 
+        timer.reset();
+
         driver1 = new GamepadEx(gamepad1);
         driver2 = new GamepadEx(gamepad2);
 
+        targetHeading = Double.valueOf(n_Turns*360);
+
         follower = Constants.create(hardwareMap);
             follower.update();
-
-
+pinpoint.resetPosAndIMU();
+pinpoint.setYawScalar(0.9985); //resetting the yaw scalar
         telemetry.addData("initial heading", "%.2f", initialHeading);
 
-        telemetry.addLine("Square the Robot Up Against a wall and Press Cross");
+        telemetry.addLine("Square the Robot Up Against a wall and Press a");
 telemetry.update();
 
 
@@ -72,24 +75,32 @@ telemetry.update();
 
     @Override
     public void init_loop(){
-        follower.update();
-        FB = -gamepad1.left_stick_y;
-        LR = gamepad1.left_stick_x;
-        Rotation = gamepad1.right_stick_x;
+        if (timer.seconds()>1){
+            follower.update();
+            FB = -gamepad1.left_stick_y;
+            LR = gamepad1.left_stick_x;
+            Rotation = gamepad1.right_stick_x;
 
-        mFLPower = (FB + LR + Rotation);
-        mFRPower = (FB - LR - Rotation);
-        mBLPower = (FB - LR + Rotation);
-        mBRPower = (FB + LR - Rotation);
+            mFLPower = (FB + LR + Rotation);
+            mFRPower = (FB - LR - Rotation);
+            mBLPower = (FB - LR + Rotation);
+            mBRPower = (FB + LR - Rotation);
 
-        mFL.setPower(mFLPower);
-        mFR.setPower(mFRPower);
-        mBL.setPower(mBLPower);
-        mBR.setPower(mBRPower);
+            mFL.setPower(mFLPower);
+            mFR.setPower(mFRPower);
+            mBL.setPower(mBLPower);
+            mBR.setPower(mBRPower);
 
-        if (gamepad1.cross) {
-            initialHeading = pinpoint.getHeading(UnnormalizedAngleUnit.DEGREES);
+            if (gamepad1.a) {
+                initialHeading = pinpoint.getHeading(UnnormalizedAngleUnit.DEGREES);
+            }
+         telemetry.addLine("Square up --> Press A --> Start Opmode");
+        }else{
+            telemetry.addLine("Waiting for Pinpoint to initialize");
         }
+
+        telemetry.update();
+telemetry.clearAll();
     }
     @Override
     public void loop(){
@@ -121,25 +132,27 @@ if (!driveDisabled){
     mBLPower = (FB - LR + Rotation);
     mBRPower = (FB + LR - Rotation);
 
-
+    if (gamepad1.a){
+        finalHeadingRead = true;
+    }
 }
         mFL.setPower(mFLPower);
         mFR.setPower(mFRPower);
         mBL.setPower(mBLPower);
         mBR.setPower(mBRPower);
-
+        telemetry.addLine("Square the Robot Up Against a tile line and Press a");
         //When done rotating grab final heading
-    if (gamepad1.cross){
-      finalHeadingRead = true;
-    }
+
 if (finalHeadingRead){
     if (finalHeading == null){
         finalHeading = pinpoint.getHeading(UnnormalizedAngleUnit.DEGREES);
         headingDifference = finalHeading - initialHeading- targetHeading;
     }
 
+    telemetry.addData("initial heading", "%.2f" , initialHeading);
     telemetry.addData("finalHeading", "%.2f", finalHeading);
     telemetry.addData("heading Difference", "%.2f", headingDifference);
+    telemetry.addData("targetHeading" , "%.2f" , targetHeading);
     telemetry.addData("Current Yaw scalar", pinpoint.getYawScalar());
 
     // Now calculate what the new yaw scalar is
