@@ -23,6 +23,7 @@ public class ShooterPinpointVibrationTest extends CommandOpMode {
     ElapsedTime timer;
     Double initialHeading, finalHeading, headingDifference;
     double testingDuration = 120;
+    //Units are seconds
     //make sure this is large enough so it covers small errors
 
 
@@ -60,10 +61,12 @@ public class ShooterPinpointVibrationTest extends CommandOpMode {
                 headingDifference =  finalHeading - initialHeading;
             }
 
+            //theese lines print only when done
             telemetry.addData("final heading", "%.2f", finalHeading);
             telemetry.addData("heading difference", "%.2f",headingDifference);
             telemetry.addData("testing duration","%.2f", testingDuration);
         }
+        // theese lines print continuosly
         telemetry.addData("current time", "%.2f",timer.seconds());
 
         telemetry.addData("Target Flywheel Speed", "%.2f",shooter.getFlyWheelSpeed());
