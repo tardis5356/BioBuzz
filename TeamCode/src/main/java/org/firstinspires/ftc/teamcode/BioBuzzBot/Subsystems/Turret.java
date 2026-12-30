@@ -179,6 +179,7 @@ public class Turret extends SubsystemBase {
         telemetry.addData("Robot On Field X", follower.pose().x());
         telemetry.addData("Robot On Field Y", follower.pose().y());
         telemetry.addData("Robot Heading", Math.toDegrees(follower.pose().heading()));
+        telemetry.addData("distanceFormTarget", GlobalVariables.distanceFromTarget);
 
         telemetry.addData("Hive X", hivePose.x());
         telemetry.addData("Hive Y", hivePose.y());

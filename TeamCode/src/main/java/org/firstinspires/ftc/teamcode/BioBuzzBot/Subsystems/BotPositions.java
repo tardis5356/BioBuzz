@@ -25,31 +25,32 @@ public class BotPositions {
     //region Intake
     public static double INTAKE_INTAKE_POWER = 1;
     public static double INTAKE_OUTTAKE_POWER = -1;
-    public static double INTAKE_EJECT_TIME_SECOND = .05;
+    public static double INTAKE_EJECT_TIME_SECOND = .01;
     public static double INTAKE_OVERFLOW_TIME_SECOND = .1;
+    public static double INTAKE_FUll_TIME_SECOND = .1;
     public static double INTAKE_CLEAR_TIME_MS = 75;
     //endregion
 
     //region Shooter
-    public static double SHOOTER_KP = 0;
+    public static double SHOOTER_KP = 0.0004;
     public static double SHOOTER_KI = 0;
     public static double SHOOTER_KD = 0;
-    public static double SHOOTER_KS = 0;
+    public static double SHOOTER_KS = 0.06;
     //endregion
 
     //region Transfer
-    public static double TRANSFER_OPEN = 0.18;
-    public static double TRANSFER_CLOSE = 0.32;
+    public static double TRANSFER_OPEN = 0.91;
+    public static double TRANSFER_CLOSE = 0.77;
     //endregion
 
     //region Ramp
-    public static double RAMP_DEPLOY = .75;
+    public static double RAMP_DEPLOY = 0.0;
     public static double RAMP_RETRACT = .25;
     //endregion
 
     //Camera
     // === Physical Mounting Geometry ===
-    
+
     public static double CAMERA_Z_OFFSET = 5.87;          // lens height above floor
     public static double CAMERA_PITCH_RADIAN = Math.toRadians(25);
     public static double CAMERA_Y_OFFSET = 8.64;                // forward/back offset
@@ -85,8 +86,8 @@ public class BotPositions {
     public static int CAMERA_MAX_MISSED_FRAMES = 10;
 
     //region Hive
-    public static Pose HIVE_BLUE_AUDIENCE = new Pose(84, 54, 0);
-    public static Pose HIVE_BLUE_SCORING = new Pose(84, 87, 0);
+    public static Pose HIVE_BLUE_AUDIENCE = new Pose(92, 54, 0);
+    public static Pose HIVE_BLUE_SCORING = new Pose(92, 87, 0);
     public static Pose HIVE_RED_SCORING = new Pose(58, 87, 0);
     public static Pose HIVE_RED_AUDIENCE = new Pose(58, 54, 0);
 }

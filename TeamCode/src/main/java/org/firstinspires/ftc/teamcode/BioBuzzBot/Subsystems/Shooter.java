@@ -67,13 +67,16 @@ public class Shooter extends SubsystemBase {
         sH = hardwareMap.get(Servo.class, "sH");
         voltageSensor = hardwareMap.voltageSensor.iterator().next();
 
-        mSB.setDirection(DcMotorSimple.Direction.REVERSE);
+        mST.setDirection(DcMotorSimple.Direction.REVERSE);
 
 
         //Hood and wheel points/data
-        HoodRegression.put(167.7, .8);
+        HoodRegression.put(34.0, 0.0);
+//        HoodRegression.put(45.9, .12);
+//        HoodRegression.put(68.0, .15);
 
-        WheelRegression.put(167.7, 1200.0);
+        WheelRegression.put(34.0, 1350.0);
+//        WheelRegression.put(45.9, 1425.0);
 
         spinning = true;
         shooterLock = false;
@@ -141,7 +144,7 @@ public class Shooter extends SubsystemBase {
     }
 
     public double getFlyWheelSpeed() {
-        return mST.getVelocity();
+        return -mST.getVelocity();
     }
 
     public double getHoodPosition() {

@@ -9,8 +9,9 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 public class Intake extends SubsystemBase {
 
-    public enum Intake_State { IN, STOP, OUT }
-    public enum IntakeMode { MANUAL, AUTO }
+    public enum Intake_State {IN, STOP, OUT}
+
+    public enum IntakeMode {MANUAL, AUTO}
 
     public static Intake_State intake_State;
     public static IntakeMode intakeMode;
@@ -27,9 +28,10 @@ public class Intake extends SubsystemBase {
     private boolean sLatched = false;
     private long sLastBroken = 0;
 
-
+    public int bbBallCount = 0;
 
     private final ElapsedTime bbOverflowTimer = new ElapsedTime();
+    private final ElapsedTime bbFullTimer = new ElapsedTime();
 
     public Intake(HardwareMap hardwareMap) {
 
@@ -56,6 +58,9 @@ public class Intake extends SubsystemBase {
         }
         bbS.setMode(DigitalChannel.Mode.INPUT);
 
+        bbFullTimer.reset();
+        bbOverflowTimer.reset();
+
         latched = new boolean[intakeBeamBreaks.length];
         lastBroken = new long[intakeBeamBreaks.length];
 
@@ -64,11 +69,17 @@ public class Intake extends SubsystemBase {
 
     @Override
     public void periodic() {
-
-        // Count balls
-        int bbBallCount = 0;
         for (int i = 0; i < intakeBeamBreaks.length; i++) {
             if (getIntakeBeamBreakState(i)) bbBallCount++;
+        }
+
+        if (bbBallCount != 2) {
+            bbFullTimer.reset();
+        }
+
+        if (bbFullTimer.seconds() > BotPositions.INTAKE_FUll_TIME_SECOND && getShooterBeamBreakState()) {
+            stop();
+            return;
         }
 
         // Reset overflow timer when safe
@@ -77,16 +88,15 @@ public class Intake extends SubsystemBase {
         }
 
 //        // Overflow triggers auto mode
-        if ( getShooterBeamBreakState()){
-            if (intakeMode == IntakeMode.MANUAL && bbOverflowTimer.seconds() > BotPositions.INTAKE_OVERFLOW_TIME_SECOND) {
+        if (getShooterBeamBreakState()) {
+            if (bbOverflowTimer.seconds() > BotPositions.INTAKE_OVERFLOW_TIME_SECOND) {
                 enableAuto();
                 out();
             }
-
-            if (intakeMode == IntakeMode.AUTO && bbOverflowTimer.seconds() > BotPositions.INTAKE_OVERFLOW_TIME_SECOND + BotPositions.INTAKE_EJECT_TIME_SECOND) {
-                stop();
-                disableAuto();
-            }
+        }
+        if (intakeMode == IntakeMode.AUTO && bbOverflowTimer.seconds() > BotPositions.INTAKE_OVERFLOW_TIME_SECOND + BotPositions.INTAKE_EJECT_TIME_SECOND) {
+            stop();
+            disableAuto();
         }
 
     }

@@ -59,7 +59,7 @@ public class IndexTeleOp extends CommandOpMode {
 
         CURRENT_SPEED_MULTIPLIER = FAST_SPEED_MULTIPLIER;
         shooter.spinning = false;
-        shooter.bangBangActive = true;
+        shooter.bangBangActive = false;
 
         driver1 = new GamepadEx(gamepad1);
         driver2 = new GamepadEx(gamepad2);
@@ -94,16 +94,16 @@ public class IndexTeleOp extends CommandOpMode {
                         new InstantCommand(gate::open), new InstantCommand(gate::close)
                 );
         //   SHOOTER
-        new Trigger(() -> (driver1.getButton(GamepadKeys.Button.LEFT_BUMPER)))
+        new Trigger(() -> (driver2.getButton(GamepadKeys.Button.CIRCLE)))
                 .toggleWhenActive(new InstantCommand(() -> shooter.spinning = true), new InstantCommand(() -> shooter.spinning = false));
         //Turret
-        new Trigger(() -> driver1.getButton(GamepadKeys.Button.BACK))
+        new Trigger(() -> driver2.getButton(GamepadKeys.Button.BACK))
                 .toggleWhenActive(
                         new InstantCommand(turret::enableTurretTracking),
                         new InstantCommand(turret::disableTurretTracking)
                 );
 
-        new Trigger(() -> driver1.getButton(GamepadKeys.Button.RIGHT_BUMPER))
+        new Trigger(() -> driver1.getButton(GamepadKeys.Button.RIGHT_BUMPER) || driver2.getButton(GamepadKeys.Button.CROSS))
                 .whenActive(new LaunchSequenceCommand(intake, gate));
 
         new Trigger(() -> turret.TurretTrackingDisabled && driver1.getButton(GamepadKeys.Button.SQUARE))
@@ -118,11 +118,17 @@ public class IndexTeleOp extends CommandOpMode {
         new Trigger(() -> driver2.getRightY() < -.1)
                 .whileActiveOnce(new InstantCommand(() -> shooter.speedOffset += 25));
 
+        new Trigger(() -> driver2.getButton(GamepadKeys.Button.DPAD_UP))
+                .whenInactive(() -> shooter.hoodOffset += .01);
+
+        new Trigger(() -> driver2.getButton(GamepadKeys.Button.DPAD_DOWN))
+                .whenInactive(() -> shooter.hoodOffset -= .01);
+
         new Trigger(() -> driver2.getButton(GamepadKeys.Button.RIGHT_BUMPER))
-                .whenActive(() -> Turret.manualOffsetDegrees -= 2);
+                .whenActive(() -> Turret.manualOffsetDegrees += 2);
 
         new Trigger(() -> driver2.getButton(GamepadKeys.Button.LEFT_BUMPER))
-                .whenActive(() -> Turret.manualOffsetDegrees += 2);
+                .whenActive(() -> Turret.manualOffsetDegrees -= 2);
         //Drive
         new Trigger(() -> driver1.getButton(GamepadKeys.Button.LEFT_STICK_BUTTON))
                 .toggleWhenActive(
@@ -130,16 +136,16 @@ public class IndexTeleOp extends CommandOpMode {
                         () -> CURRENT_SPEED_MULTIPLIER = FAST_SPEED_MULTIPLIER
                 );
         //Misc.
-        new Trigger(() -> gamepad1.ps)
+        new Trigger(() -> gamepad2.ps)
                 .toggleWhenActive(
                         new InstantCommand(() -> aColor = GlobalVariables.AColor.RED),
                         new InstantCommand(() -> aColor = GlobalVariables.AColor.BLUE)
                 );
 
 
-//        new Trigger(() -> driver1.getButton(GamepadKeys.Button.LEFT_BUMPER))
-//                .whenActive(new InstantCommand(wedge::deploy))
-//                .whenInactive(new InstantCommand(wedge::retract));
+        new Trigger(() -> driver1.getButton(GamepadKeys.Button.DPAD_DOWN))
+                .whenActive(new InstantCommand(wedge::deploy))
+                .whenInactive(new InstantCommand(wedge::retract));
 
 
         telemetry.clearAll();
