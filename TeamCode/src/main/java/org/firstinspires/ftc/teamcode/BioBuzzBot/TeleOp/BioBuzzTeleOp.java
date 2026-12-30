@@ -68,8 +68,8 @@ public class BioBuzzTeleOp extends CommandOpMode {
         mBR.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         mFR.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        mBL.setDirection(DcMotorSimple.Direction.REVERSE);
-        mFL.setDirection(DcMotorSimple.Direction.REVERSE);
+//        mBL.setDirection(DcMotorSimple.Direction.REVERSE);
+//        mFL.setDirection(DcMotorSimple.Direction.REVERSE);
 
         driver1 = new GamepadEx(gamepad1);
         driver2 = new GamepadEx(gamepad2);
@@ -94,7 +94,7 @@ public class BioBuzzTeleOp extends CommandOpMode {
                 .whenActive(new IntakeToggleCommand(intake, Intake.Intake_State.OUT));
 
         //SHOOTER
-        new Trigger(() -> (driver1.getButton(GamepadKeys.Button.SQUARE)))
+        new Trigger(() -> (driver2.getButton(GamepadKeys.Button.SQUARE) || driver1.getButton(GamepadKeys.Button.CIRCLE)))
                 .whenActive(new LaunchSequenceCommand(intake, gate));
 
         new Trigger(() -> driver2.getRightY() > .1)
@@ -112,8 +112,9 @@ public class BioBuzzTeleOp extends CommandOpMode {
 //        //Camera
 //
 //        //Ramp
-        new Trigger(() -> driver1.getButton(GamepadKeys.Button.DPAD_UP))
-                .toggleWhenActive(new InstantCommand(wedge::deploy), new InstantCommand(wedge::retract));
+        new Trigger(() -> driver1.getButton(GamepadKeys.Button.SQUARE))
+                .whenActive(new InstantCommand(wedge::deploy))
+                .whenInactive(new InstantCommand(wedge::retract));
 
         //Turret
         new Trigger(() -> driver2.getButton(GamepadKeys.Button.BACK))

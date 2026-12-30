@@ -11,7 +11,7 @@ public class BBBShooter extends SubsystemBase {
     public static double targetFlyWheelSpeedShort = 1125; //1150
     public static double targetFlyWheelSpeedLong = 1200;
     public static double targetFlyWheelSpeeds;
-    double currentVelocity;
+    public static double currentVelocity;
 
     public boolean bangBangActive;
 
@@ -54,4 +54,6 @@ public class BBBShooter extends SubsystemBase {
     public void stop() {
         bangBangActive = false;
     }
+
+
 }
